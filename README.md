@@ -89,12 +89,6 @@ Forgot your password? In the same folder, run `.venv/bin/python -m security.auth
 | `web/` | Chat page |
 | `skills/` | Instructions the agent loads when needed; add a `.md` file to teach it a new one |
 
-Tests (the last one needs Node):
-
-    .venv/bin/python -m unittest
-    (cd mcp_tools && ../.venv/bin/python -m unittest)
-    node --test tests/*.test.js
-
 ## License
 
 MIT, see [LICENSE](LICENSE). The license covers this code only. FortiCNAPP, FortiCNAPP CLI and Fortinet are products and
