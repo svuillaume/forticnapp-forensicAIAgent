@@ -5,6 +5,8 @@ result as a table, and sums up what matters.
 
 [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/svuillaume/forticnapp-forensicaiagent?utm_source=readme&utm_medium=badge)
 
+[![Architecture diagram of svuillaume/forticnapp-forensicaiagent](https://gitdiagram.com/svuillaume/forticnapp-forensicaiagent/diagram.png)](https://gitdiagram.com/svuillaume/forticnapp-forensicaiagent?utm_source=readme&utm_medium=picture)
+
 ## Run
 
     git clone https://github.com/svuillaume/forticnapp-forensicAIAgent.git
