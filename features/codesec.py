@@ -7,9 +7,9 @@ import subprocess
 import tempfile
 from urllib.parse import urlsplit
 
-import creds
+from security import creds
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the app folder
 CHECKOV_BIN = os.path.join(HERE, '.venv-checkov', 'bin')
 # Provider -> user name that goes with an access token.
 HOSTS = {'github.com': 'x-access-token', 'gitlab.com': 'oauth2', 'bitbucket.org': 'x-token-auth'}

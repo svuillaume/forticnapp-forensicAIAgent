@@ -1,7 +1,7 @@
 import hashlib
 import unittest
 
-from ledger import Ledger
+from core.ledger import Ledger
 
 
 class LedgerTest(unittest.TestCase):

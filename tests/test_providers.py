@@ -4,8 +4,9 @@ import unittest
 from types import SimpleNamespace
 
 import app
-import backend
-import providers
+from models import bifrost
+from core import mcp_client
+from models import providers
 
 KEY = 'test-key-123'
 TOOLS = [{'name': 'top_alerts', 'description': 'd', 'input_schema': {'type': 'object'}}]
@@ -26,7 +27,7 @@ class Fake(unittest.TestCase):
         providers.send = send
 
     def call(self, provider, model, messages, tools=TOOLS):
-        return asyncio.run(backend.model_caller(model, True, provider, KEY)('sys', messages, tools))
+        return asyncio.run(bifrost.model_caller(model, True, provider, KEY)('sys', messages, tools))
 
 
 class Claude(Fake):
@@ -114,7 +115,7 @@ class Keys(Fake):
 
 class Page(unittest.TestCase):
     def test_the_key_field_hides_input_and_is_not_stored(self):
-        with open(backend.HERE + '/index.html') as f:
+        with open(mcp_client.ROOT + '/web/index.html') as f:
             page = f.read()
         self.assertIn('<input id="apikey" type="password"', page)
         self.assertNotRegex(page, r'localStorage[^;\n]*(apikey|keys)')

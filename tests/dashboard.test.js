@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const D = require('../dashboard.js');
+const D = require('../web/dashboard.js');
 
 const MD = `Results: 3 rows (total: 9) | 2026-11-27T00:00:00Z → 2026-12-04T00:00:00Z
 
@@ -171,7 +171,7 @@ test('token counts read plainly', () => {
 });
 
 test('help requests are recognised, real questions are not', () => {
-  const { wantsHelp } = require('../dashboard.js');
+  const { wantsHelp } = require('../web/dashboard.js');
   for (const ask of ['help', 'Help me', '/help', '?', 'What can you do?', 'what can u do', 'How can you help me?',
     'what are your features', 'show me examples', 'can you help me?', 'Could you help', 'can u help me please', 'What can I ask here?', 'menu']) assert.ok(wantsHelp(ask), ask);
   for (const ask of ['help me investigate the last alert', 'can you help me fix this bucket?', 'What can you do about CVE-2026-1?', 'Show the top alerts',

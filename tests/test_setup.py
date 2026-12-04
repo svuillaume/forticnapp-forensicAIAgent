@@ -3,24 +3,24 @@ import os
 import subprocess
 import unittest
 
-import backend
+from core import mcp_client
 
-ROOT = backend.HERE
+ROOT = mcp_client.ROOT
 
 
 class SelfContained(unittest.TestCase):
     def test_the_mcp_server_ships_with_the_repo(self):
-        self.assertEqual(backend.LQL_DIR, os.path.join(ROOT, 'lql'))
+        self.assertEqual(mcp_client.MCP_DIR, os.path.join(ROOT, 'mcp_tools'))
         for name in ('mcp_server.py', 'lql_sources.py', 'forensic_tools.py', 'api_catalog.json'):
-            self.assertTrue(os.path.isfile(os.path.join(ROOT, 'lql', name)), name)
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, 'mcp_tools', name)), name)
 
     def test_it_reads_no_env_file(self):
-        with open(os.path.join(ROOT, 'lql', 'mcp_server.py')) as f:
+        with open(os.path.join(ROOT, 'mcp_tools', 'mcp_server.py')) as f:
             self.assertNotIn('_load_dotenv', f.read())
 
     def test_it_starts_and_lists_its_tools_without_a_key(self):
         async def listed():
-            async with backend.mcp_session() as (tools, _):
+            async with mcp_client.mcp_session() as (tools, _):
                 return {t['name'] for t in tools}
         names = asyncio.run(listed())
         self.assertIn('run_lql', names)

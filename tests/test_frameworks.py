@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime
 
-import frameworks as fw
+from features import frameworks as fw
 
 DEFS = [
     {'reportDefinitionGuid': 'g1', 'reportName': 'CIS AWS', 'subReportType': 'AWS', 'reportType': 'COMPLIANCE',

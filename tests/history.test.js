@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const H = require('../history.js');
+const H = require('../web/history.js');
 
 const chat = (id, extra = {}) => ({ id, title: 't' + id, items: [], ...extra });
 const store = (limit = 1e9) => {

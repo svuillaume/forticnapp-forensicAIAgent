@@ -8,9 +8,9 @@ import shutil
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
 
-import codesec
+from features import codesec
 
-HOME = os.environ.get('KNOWLEDGE_DIR') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'knowledge')
+HOME = os.environ.get('KNOWLEDGE_DIR') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'knowledge')
 MAX_PAGE = 200_000
 MAX_HTML = 5_000_000  # pages with embedded images are large before their markup is removed
 # Instructions for coding agents, not knowledge.

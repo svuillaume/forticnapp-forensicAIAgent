@@ -1,7 +1,7 @@
 import asyncio
 import unittest
 
-import agent
+from core import agent
 
 
 class LqlFormat(unittest.TestCase):

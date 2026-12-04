@@ -22,15 +22,15 @@ fi
 # Optional tools: the app starts without them, the named feature does not work.
 command -v lacework >/dev/null 2>&1 || echo "Note: lacework CLI not found - CodeSec will not work."
 command -v git >/dev/null 2>&1 || echo "Note: git not found - CodeSec and wiki repositories will not work."
-.venv/bin/python -c 'import tlscheck, sys; sys.exit(not tlscheck.find_openssl())' 2>/dev/null ||
+.venv/bin/python -c 'import sys; from features import tlscheck; sys.exit(not tlscheck.find_openssl())' 2>/dev/null ||
     echo "Note: OpenSSL 3.5 or newer not found - Crypto compliance will not work."
 
 if [ ! -f admin_auth.json ]; then
     if [ -t 0 ]; then
         echo "First run: set the admin password (12 characters or more)."
-        until .venv/bin/python auth.py; do :; done
+        until .venv/bin/python -m security.auth; do :; done
     else
-        echo "Note: no admin password yet - run .venv/bin/python auth.py"
+        echo "Note: no admin password yet - run .venv/bin/python -m security.auth"
     fi
 fi
 

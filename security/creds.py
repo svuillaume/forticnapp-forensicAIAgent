@@ -7,7 +7,7 @@ import sys
 
 from mcp.client.stdio import get_default_environment
 
-from providers import ApiError, send
+from models.providers import ApiError, send
 
 # Every name the LQL server and the lacework CLI read.
 SECRET_VARS = ('LW_KEY_ID', 'LW_SECRET', 'LW_API_KEY', 'LW_API_SECRET', 'LW_API_KEY_ID', 'LW_API_KEY_SECRET')

@@ -1,5 +1,5 @@
 """Admin login. Only a salted scrypt hash of the password is stored, in a local file that git ignores.
-Set or change it with:  python auth.py"""
+Set or change it with:  python -m security.auth"""
 import hashlib
 import hmac
 import json
@@ -7,7 +7,7 @@ import os
 import secrets
 import time
 
-PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'admin_auth.json')
+PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'admin_auth.json')
 LIFETIME = 8 * 3600
 TRIES, LOCKOUT = 5, 60  # wrong passwords before a pause, and its length in seconds
 MIN_LENGTH = 12

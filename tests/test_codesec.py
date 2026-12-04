@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 import unittest
 
-import codesec as cs
+from features import codesec as cs
 
 
 class RepoUrl(unittest.TestCase):

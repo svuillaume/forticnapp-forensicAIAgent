@@ -22,17 +22,17 @@ class ComplianceReport(unittest.TestCase):
         return response.status_code, json.loads(response.body)
 
     def setUp(self):
-        self.original = app.backend.frameworks.findings
-        self.addCleanup(setattr, app.backend.frameworks, 'findings', self.original)
+        self.original = app.mcp_client.frameworks.findings
+        self.addCleanup(setattr, app.mcp_client.frameworks, 'findings', self.original)
 
     def test_selected_frameworks_are_fetched(self):
-        app.backend.frameworks.findings = lambda lql_dir, names: 'report for ' + ', '.join(names)
+        app.mcp_client.frameworks.findings = lambda lql_dir, names: 'report for ' + ', '.join(names)
         self.assertEqual(self.call({'frameworks': ['AWS HIPAA']}), (200, {'report': 'report for AWS HIPAA'}))
 
     def test_failures_are_errors_not_empty_reports(self):
         def boom(lql_dir, names):
             raise ValueError('Unknown framework')
-        app.backend.frameworks.findings = boom
+        app.mcp_client.frameworks.findings = boom
         self.assertEqual(self.call({'frameworks': ['x']}), (502, {'error': 'Unknown framework'}))
 
     def test_bad_requests_are_refused(self):

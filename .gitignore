@@ -6,4 +6,4 @@ model_test_results.md
 .venv-checkov/
 knowledge/
 admin_auth.json
-lql/lql_queries/
+mcp_tools/lql_queries/

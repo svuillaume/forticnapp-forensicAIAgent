@@ -8,7 +8,8 @@ import unittest
 from starlette.testclient import TestClient
 
 import app
-import auth
+from core import mcp_client
+from security import auth
 
 PASSWORD = 'test-only-Pa55{word}'
 FILE = json.dumps({'keyId': 'k', 'secret': 's', 'account': 'demo.lacework.net'})
@@ -130,7 +131,7 @@ class Reset(Base):
 
 class Page(Base):
     def test_the_admin_panel_asks_for_a_login(self):
-        with open(os.path.join(app.backend.HERE, 'index.html')) as f:
+        with open(os.path.join(mcp_client.ROOT, 'web', 'index.html')) as f:
             page = f.read()
         self.assertIn('<input id="loginpass" type="password"', page)
         self.assertIn('<div id="adminbody" hidden>', page)

@@ -1,6 +1,6 @@
 import unittest
 
-from backend import dedupe, model_urls, parse_models
+from models.bifrost import dedupe, model_urls, parse_models
 
 
 class ModelsTest(unittest.TestCase):

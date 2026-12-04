@@ -3,8 +3,8 @@ import glob
 import os
 import re
 
-import tlscheck
-from ledger import Ledger
+from features import tlscheck
+from core.ledger import Ledger
 
 # Tools the model may use. save_lql (writes files) only runs from the UI's Save button;
 # get_token (returns a credential) is never exposed.
@@ -51,7 +51,7 @@ a report, finish with a short "So what": what matters, and the next step. Never 
 tools return nothing, say so."""
 
 
-def load_skills(folder=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'skills')):
+def load_skills(folder=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'skills')):
     skills = {}
     for path in sorted(glob.glob(os.path.join(folder, '*.md'))):
         with open(path) as f:

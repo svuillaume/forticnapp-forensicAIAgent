@@ -9,9 +9,9 @@ import unittest
 
 from starlette.testclient import TestClient
 
-import agent
+from core import agent
 import app
-import tlscheck
+from features import tlscheck
 
 FAILED = 'x:error:0A000410:SSL routines:ssl3_read_bytes:tls alert handshake failure:r.c:1:SSL alert number 40\nNew, (NONE), Cipher is (NONE)\nVerify return code: 0 (ok)\n'
 OK = 'Negotiated TLS1.3 group: X25519MLKEM768\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nServer public key is 2048 bit\nVerify return code: 0 (ok)\n'

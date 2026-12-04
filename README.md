@@ -33,21 +33,23 @@ them again after a restart or reload; only the Bifrost URL is remembered by the 
 
 | File | Role |
 |---|---|
-| `lql/mcp_server.py` | MCP server: LQL, compliance and API tools (saved queries go to `lql/lql_queries/`, gitignored) |
-| `agent.py` | Agent loop, tool allowlist, skills, step budget |
-| `ledger.py` | Evidence ledger and claim checking |
+| `mcp_tools/mcp_server.py` | MCP server: LQL, compliance and API tools (saved queries go to `mcp_tools/lql_queries/`, gitignored) |
+| `core/agent.py` | Agent loop, tool allowlist, skills, step budget |
+| `core/ledger.py` | Evidence ledger and claim checking |
 | `package.json` | Lets Node run the dashboard tests |
-| `dashboard.js`, `dashboard.css` | Result dashboards (rules in `docs/rendering.md`) |
-| `lql/forensic_tools.py` | Read-only API tools (`fc_*`), shown to the model by category |
-| `wiki.py` | Knowledge wikis: add folders or repositories, search and read their pages |
-| `codesec.py` | Clones a GitHub/GitLab/Bitbucket repo; runs `lacework sca scan` (SAST, SCA, secrets, SBOM) and `lacework iac scan` |
-| `creds.py` | FortiCNAPP API key uploaded from the Admin panel, kept in memory |
-| `providers.py` | Direct OpenAI and Claude API access with a key typed in the page |
-| `tlscheck.py` | Crypto compliance: TLS and post-quantum handshake tests with `openssl s_client` |
-| `frameworks.py` | Compliance frameworks (AWS, Azure, GCP, OCI) and their violations |
-| `backend.py` | Bifrost client and MCP connection |
+| `web/dashboard.js`, `web/dashboard.css` | Result dashboards (rules in `docs/rendering.md`) |
+| `mcp_tools/forensic_tools.py` | Read-only API tools (`fc_*`), shown to the model by category |
+| `features/wiki.py` | Knowledge wikis: add folders or repositories, search and read their pages |
+| `features/codesec.py` | Clones a GitHub/GitLab/Bitbucket repo; runs `lacework sca scan` (SAST, SCA, secrets, SBOM) and `lacework iac scan` |
+| `security/creds.py` | FortiCNAPP API key uploaded from the Admin panel, kept in memory |
+| `models/providers.py` | Direct OpenAI and Claude API access with a key typed in the page |
+| `features/tlscheck.py` | Crypto compliance: TLS and post-quantum handshake tests with `openssl s_client` |
+| `features/frameworks.py` | Compliance frameworks (AWS, Azure, GCP, OCI) and their violations |
+| `models/bifrost.py` | Bifrost client and the model call |
+| `core/mcp_client.py` | MCP connection and tool routing |
+| `security/auth.py` | Admin login |
 | `app.py` | Local web server (127.0.0.1 only) |
-| `index.html` | Chat page |
+| `web/index.html` | Chat page |
 | `model_test.py` | Compare gateway models on five questions |
 
 `save_lql` runs only from the Save button. `get_token` is never given to the model.
@@ -63,7 +65,7 @@ marked Unverified. This proves quotes exist, not that conclusions are correct.
 ## Test
 
     .venv/bin/python -m unittest
-    (cd lql && ../.venv/bin/python -m unittest)
+    (cd mcp_tools && ../.venv/bin/python -m unittest)
     node --test tests/*.test.js
 
 ## Qwen4-35B modes
@@ -81,7 +83,7 @@ temperature 0.1.
 
 **Admin** asks for a user name and password. Set them once, in the app folder:
 
-    .venv/bin/python auth.py
+    .venv/bin/python -m security.auth
 
 A logged-in admin changes the password under **Admin → Change password** (the current one is
 required; other sessions end). A forgotten password is reset with the same command as above.

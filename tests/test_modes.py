@@ -1,33 +1,33 @@
 import asyncio
 import unittest
 
-import agent
-import backend
+from core import agent
+from models import bifrost
 
 QWEN = 'qwen4-35b-a3b-local'
 
 
 class Settings(unittest.TestCase):
     def test_thinking_mode(self):
-        self.assertEqual(backend.settings(QWEN, True), {
+        self.assertEqual(bifrost.settings(QWEN, True), {
             'temperature': 1.0, 'top_p': 0.95, 'top_k': 20, 'max_tokens': 32768,
             'thinking': {'type': 'enabled', 'budget_tokens': 24576}})
 
     def test_non_thinking_mode(self):
-        self.assertEqual(backend.settings('vllm/' + QWEN, False), {
+        self.assertEqual(bifrost.settings('vllm/' + QWEN, False), {
             'temperature': 0.7, 'top_p': 0.8, 'top_k': 20, 'max_tokens': 8192, 'thinking': {'type': 'disabled'}})
 
     def test_other_models_are_unchanged(self):
         for thinking in (True, False):
-            self.assertEqual(backend.settings('gemma-4-12b', thinking), {'temperature': 0.1, 'max_tokens': 6000})
+            self.assertEqual(bifrost.settings('gemma-4-12b', thinking), {'temperature': 0.1, 'max_tokens': 6000})
 
     def test_payload_carries_the_mode(self):
         sent = []
-        original, backend._post = backend._post, lambda p, *a: sent.append(p) or {}
+        original, bifrost._post = bifrost._post, lambda p, *a: sent.append(p) or {}
         try:
-            asyncio.run(backend.model_caller(QWEN, False)('s', [], []))
+            asyncio.run(bifrost.model_caller(QWEN, False)('s', [], []))
         finally:
-            backend._post = original
+            bifrost._post = original
         self.assertEqual((sent[0]['temperature'], sent[0]['thinking']), (0.7, {'type': 'disabled'}))
 
 

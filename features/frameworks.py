@@ -4,7 +4,7 @@ import sys
 import urllib.error
 from datetime import datetime, timezone, timedelta
 
-import creds
+from security import creds
 
 DATASETS = {'AWS': 'AwsCompliance', 'AZURE': 'AzureCompliance', 'GCP': 'GcpCompliance', 'OCI': 'OciCompliance'}
 SEVERITY = {'Critical': 0, 'High': 1, 'Medium': 2, 'Low': 3, 'Info': 4}

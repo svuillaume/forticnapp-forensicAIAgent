@@ -6,9 +6,10 @@ import unittest
 from types import SimpleNamespace
 
 import app
-import auth
-import codesec
-import creds
+from core import mcp_client
+from security import auth
+from features import codesec
+from security import creds
 
 SECRET = '_test_secret_value'
 FILE = json.dumps({'keyId': 'TEST_ABCD1234', 'secret': SECRET, 'subAccount': '', 'account': 'demo.lacework.net'})
@@ -98,11 +99,11 @@ class NoLocalFiles(Base):
 
     def test_compliance_without_a_key_says_what_to_do(self):
         with self.assertRaisesRegex(ValueError, 'Admin'):
-            app.backend.frameworks.fetch_catalog(app.backend.LQL_DIR)
+            app.mcp_client.frameworks.fetch_catalog(app.mcp_client.MCP_DIR)
 
     def test_the_app_reads_no_env_file(self):
-        for name in ('backend.py', 'app.py'):
-            with open(os.path.join(app.backend.HERE, name)) as f:
+        for name in ('core/mcp_client.py', 'models/bifrost.py', 'app.py'):
+            with open(os.path.join(app.mcp_client.ROOT, name)) as f:
                 self.assertNotIn("'.env'", f.read())
 
 
@@ -116,15 +117,15 @@ class Gateway(Base):
 
     def test_requests_use_that_url_and_key(self):
         sent = []
-        original, app.backend._post = app.backend._post, lambda *a: sent.append(a) or {}
-        self.addCleanup(setattr, app.backend, '_post', original)
-        asyncio.run(app.backend.model_caller('m', True, 'bifrost', 'k', 'https://gw.test')('s', [], []))
+        original, app.bifrost._post = app.bifrost._post, lambda *a: sent.append(a) or {}
+        self.addCleanup(setattr, app.bifrost, '_post', original)
+        asyncio.run(app.bifrost.model_caller('m', True, 'bifrost', 'k', 'https://gw.test')('s', [], []))
         self.assertEqual(sent[0][1:], ('https://gw.test', 'k'))
 
 
 class Page(Base):
     def test_neither_the_key_nor_the_file_name_is_shown(self):
-        with open(os.path.join(app.backend.HERE, 'index.html')) as f:
+        with open(os.path.join(mcp_client.ROOT, 'web', 'index.html')) as f:
             page = f.read()
         self.assertRegex(page, r'<input id="adminfile" type="file"[^>]*hidden>')
         self.assertNotIn('key_id', page)
@@ -132,7 +133,7 @@ class Page(Base):
 
 class Window(Base):
     def test_clear_button_and_admin_closing_itself_are_wired(self):
-        with open(os.path.join(app.backend.HERE, 'index.html')) as f:
+        with open(os.path.join(mcp_client.ROOT, 'web', 'index.html')) as f:
             page = f.read()
         self.assertIn('<button id="clear" type="button"', page)
         self.assertEqual(page.count('closeAdminWhenReady()'), 3)  # definition, model key, FortiCNAPP key
@@ -140,7 +141,7 @@ class Window(Base):
 
 class Layout(Base):
     def test_the_guide_can_be_minimised_and_the_right_column_is_gone(self):
-        with open(os.path.join(app.backend.HERE, 'index.html')) as f:
+        with open(os.path.join(mcp_client.ROOT, 'web', 'index.html')) as f:
             page = f.read()
         self.assertIn('<button id="guidebtn" type="button"', page)
         self.assertIn('nav.min>:not(.guidehead){display:none!important}', page)

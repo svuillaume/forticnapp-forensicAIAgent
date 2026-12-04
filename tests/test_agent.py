@@ -1,6 +1,7 @@
 import unittest
 
-from agent import ALLOWED_TOOLS, run_agent
+from core import agent as agent_module
+from core.agent import ALLOWED_TOOLS, run_agent
 
 TOOLS = [{'name': n, 'description': n, 'input_schema': {'type': 'object'}}
          for n in ('run_lql', 'top_alerts', 'save_lql', 'get_token')]
@@ -103,7 +104,7 @@ class AgentTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn('No claim in this report was verified', ev[-1]['text'])
 
     async def test_guidance_tools_are_not_evidence(self):
-        self.assertNotIn('lql_guide', __import__('agent').EVIDENCE_TOOLS)
+        self.assertNotIn('lql_guide', agent_module.EVIDENCE_TOOLS)
 
     async def test_api_tools_stay_hidden_until_enabled(self):
         api = [{'name': 'fc_dns_search', 'description': '[threat] DNS', 'input_schema': {}},
@@ -140,7 +141,7 @@ class AgentTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn('fc_alert_details', seen[1])
 
     def test_bundled_skill_loads(self):
-        skill = __import__('agent').load_skills()['cnapp-forensics']
+        skill = agent_module.load_skills()['cnapp-forensics']
         self.assertTrue(skill['ledger'] and skill['max_steps'] >= 15 and 'Method' in skill['body'])
 
 

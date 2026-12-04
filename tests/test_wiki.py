@@ -4,8 +4,8 @@ import shutil
 import tempfile
 import unittest
 
-import agent
-import wiki
+from core import agent
+from features import wiki
 
 
 class Base(unittest.TestCase):

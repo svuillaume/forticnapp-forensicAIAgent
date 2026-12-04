@@ -515,7 +515,7 @@ async function showAdmin(){
   try{
     const s=await(await fetch('/admin/session')).json();
     $('loginform').hidden=s.logged_in;$('adminbody').hidden=!s.logged_in;
-    $('loginnote').textContent=s.configured?'':'No admin password is set. In the app folder run: .venv/bin/python auth.py';
+    $('loginnote').textContent=s.configured?'':'No admin password is set. In the app folder run: .venv/bin/python -m security.auth';
     if(s.logged_in)showKey(await(await fetch('/admin/credentials')).json());
     else $('loginuser').focus();
   }catch(e){$('loginnote').textContent=e.message}

@@ -11,14 +11,15 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import FileResponse, JSONResponse, StreamingResponse
 from starlette.routing import Route
 
-import auth
-import backend
-import codesec
-import creds
-import providers
-import tlscheck
-import wiki
-from agent import load_skills, run_agent
+from security import auth
+from models import bifrost
+from core import mcp_client
+from features import codesec
+from security import creds
+from models import providers
+from features import tlscheck
+from features import wiki
+from core.agent import load_skills, run_agent
 
 PORT = int(os.environ.get('PORT', '8765'))
 
@@ -36,7 +37,7 @@ async def body(request):
 
 def page_file(name):
     # The page and its scripts change together; a cached old script would break a new page.
-    return FileResponse(os.path.join(backend.HERE, name), headers={'Cache-Control': 'no-store'})
+    return FileResponse(os.path.join(mcp_client.ROOT, 'web', name), headers={'Cache-Control': 'no-store'})
 
 
 async def index(request):
@@ -48,7 +49,7 @@ async def asset(request):
 
 
 async def config(request):
-    return JSONResponse({'model': backend.MODEL})
+    return JSONResponse({'model': bifrost.MODEL})
 
 
 def provider_choice(data):
@@ -75,12 +76,12 @@ async def provider_models(request):
     provider, key, url = choice
     try:
         if provider == 'bifrost':
-            found = await asyncio.to_thread(backend.list_models, url, key)
+            found = await asyncio.to_thread(bifrost.list_models, url, key)
         else:
             found = await asyncio.to_thread(providers.list_models, provider, key)
     except RuntimeError as e:
         return JSONResponse({'error': str(e)}, status_code=502)
-    return JSONResponse({'models': found, 'default': providers.DEFAULT_MODEL.get(provider) or backend.MODEL})
+    return JSONResponse({'models': found, 'default': providers.DEFAULT_MODEL.get(provider) or bifrost.MODEL})
 
 
 async def admin_status(request):
@@ -173,7 +174,7 @@ async def admin_remove(request):
 
 async def framework_list(request):
     try:
-        found = await asyncio.to_thread(backend.frameworks.fetch_catalog, backend.LQL_DIR)
+        found = await asyncio.to_thread(mcp_client.frameworks.fetch_catalog, mcp_client.MCP_DIR)
     except Exception as e:
         return JSONResponse({'error': str(e)}, status_code=502)
     return JSONResponse({'frameworks': [{'name': f['name'], 'cloud': f['cloud'], 'policies': len(f['policies']), 'legacy': f['legacy']}
@@ -186,7 +187,7 @@ async def compliance(request):
     if not isinstance(names, list) or not names or not all(isinstance(n, str) for n in names):
         return JSONResponse({'error': 'Expected JSON {frameworks: [names]}'}, status_code=400)
     try:
-        return JSONResponse({'report': await asyncio.to_thread(backend.frameworks.findings, backend.LQL_DIR, names)})
+        return JSONResponse({'report': await asyncio.to_thread(mcp_client.frameworks.findings, mcp_client.MCP_DIR, names)})
     except Exception as e:
         return JSONResponse({'error': str(e)}, status_code=502)
 
@@ -272,13 +273,13 @@ async def ask(request):
         # The MCP session must open and close inside a single task.
         async def work():
             try:
-                async with backend.mcp_session() as (tools, call_tool):
-                    model, thinking = data.get('model') or backend.MODEL, data.get('thinking') is not False
-                    call_model = backend.model_caller(model, thinking, provider, key, url)
+                async with mcp_client.mcp_session() as (tools, call_tool):
+                    model, thinking = data.get('model') or bifrost.MODEL, data.get('thinking') is not False
+                    call_model = bifrost.model_caller(model, thinking, provider, key, url)
                     async for event in run_agent(data['messages'], tools, call_model, call_tool,
                                                  skills=load_skills(), evidence=data.get('ledger'),
                                                  keep_thinking=provider == 'anthropic' or (
-                                                     provider == 'bifrost' and thinking and backend.is_qwen4(model))):
+                                                     provider == 'bifrost' and thinking and bifrost.is_qwen4(model))):
                         await queue.put(event)
             except Exception as e:
                 while getattr(e, 'exceptions', None):  # unwrap task-group errors
@@ -301,7 +302,7 @@ async def save(request):
     data = await body(request)
     if not data or not data.get('yaml'):
         return JSONResponse({'error': 'Expected JSON {yaml}'}, status_code=400)
-    async with backend.mcp_session() as (_, call_tool):
+    async with mcp_client.mcp_session() as (_, call_tool):
         out = await call_tool('save_lql', {'yaml_text': data['yaml']})
     return JSONResponse({'message': out})
 
