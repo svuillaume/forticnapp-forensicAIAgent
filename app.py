@@ -12,6 +12,8 @@ from starlette.routing import Route
 
 import backend
 import codesec
+import tlscheck
+import wiki
 from agent import load_skills, run_agent
 
 PORT = int(os.environ.get('PORT', '8765'))
@@ -87,6 +89,57 @@ async def codesec_scan(request):
         return JSONResponse({'error': str(e)}, status_code=502)
 
 
+async def crypto(request):
+    data = await body(request) or {}
+    target, ca_bundle = data.get('target') or '', data.get('ca_bundle') or ''
+    if not target or not isinstance(target, str) or not isinstance(ca_bundle, str):
+        return JSONResponse({'error': 'Expected JSON {target}'}, status_code=400)
+    try:
+        return JSONResponse(await asyncio.to_thread(tlscheck.scan, target, ca_bundle))
+    except ValueError as e:
+        return JSONResponse({'error': str(e)}, status_code=400)
+    except Exception as e:
+        return JSONResponse({'error': str(e)}, status_code=502)
+
+
+async def wiki_list(request):
+    return JSONResponse({'sources': await asyncio.to_thread(wiki.sources)})
+
+
+async def wiki_add(request):
+    data = await body(request) or {}
+    fields = [data.get(k) or '' for k in ('source', 'branch', 'username', 'token')]
+    if not fields[0] or not all(isinstance(v, str) for v in fields):
+        return JSONResponse({'error': 'Expected JSON {source}'}, status_code=400)
+    try:
+        return JSONResponse(await asyncio.to_thread(wiki.add, *fields))
+    except codesec.AuthRequired as e:
+        return JSONResponse({'auth_required': True, 'error': str(e)}, status_code=401)
+    except ValueError as e:
+        return JSONResponse({'error': str(e)}, status_code=400)
+    except Exception as e:
+        return JSONResponse({'error': str(e)}, status_code=502)
+
+
+async def wiki_browse(request):
+    data = await body(request)
+    if data is None:
+        return JSONResponse({'error': 'Expected JSON {path}'}, status_code=400)
+    try:
+        return JSONResponse(await asyncio.to_thread(wiki.browse, str(data.get('path') or '')))
+    except (ValueError, OSError) as e:
+        return JSONResponse({'error': str(e)}, status_code=400)
+
+
+async def wiki_remove(request):
+    data = await body(request) or {}
+    try:
+        await asyncio.to_thread(wiki.remove, str(data.get('name') or ''))
+    except ValueError as e:
+        return JSONResponse({'error': str(e)}, status_code=400)
+    return JSONResponse({'removed': True})
+
+
 async def ask(request):
     data = await body(request)
     if not data or not data.get('messages'):
@@ -99,9 +152,11 @@ async def ask(request):
         async def work():
             try:
                 async with backend.mcp_session() as (tools, call_tool):
-                    call_model = backend.model_caller(data.get('model') or backend.MODEL)
+                    model, thinking = data.get('model') or backend.MODEL, data.get('thinking') is not False
+                    call_model = backend.model_caller(model, thinking)
                     async for event in run_agent(data['messages'], tools, call_model, call_tool,
-                                                 skills=load_skills(), evidence=data.get('ledger')):
+                                                 skills=load_skills(), evidence=data.get('ledger'),
+                                                 keep_thinking=thinking and backend.is_qwen4(model)):
                         await queue.put(event)
             except Exception as e:
                 while getattr(e, 'exceptions', None):  # unwrap task-group errors
@@ -133,6 +188,9 @@ app = Starlette(
     routes=[Route('/', index), Route('/config', config), Route('/dashboard.js', asset), Route('/dashboard.css', asset), Route('/models', models), Route('/frameworks', framework_list),
             Route('/compliance', compliance, methods=['POST']),
             Route('/codesec', codesec_scan, methods=['POST']),
+            Route('/crypto', crypto, methods=['POST']),
+            Route('/wiki', wiki_list), Route('/wiki', wiki_add, methods=['POST']), Route('/wiki/remove', wiki_remove, methods=['POST']),
+            Route('/wiki/browse', wiki_browse, methods=['POST']),
             Route('/ask', ask, methods=['POST']), Route('/save', save, methods=['POST'])],
     middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1'])],
 )

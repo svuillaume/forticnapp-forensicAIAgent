@@ -18,8 +18,12 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 18px;
 .brand i{width:10px;height:22px;border-radius:3px;background:var(--accent)}
 header select{max-width:230px}.group{display:flex;gap:4px}
 .panel-bar{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 18px}
+#kbform{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}#kbsource{flex:1;min-width:280px}#kbauth{display:flex;gap:8px;flex-wrap:wrap}#kbnote{font-size:12.5px}
+#kblist{list-style:none;padding:0;margin:6px 0 0;max-height:30vh;overflow:auto}#kblist li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:6px 0;font-size:13.5px}#kblist li span{flex:1;overflow-wrap:anywhere}
+#kbbrowse{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}.crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}.crumbs span{flex:1;overflow-wrap:anywhere}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px;max-height:32vh;overflow:auto;margin-top:8px}.folders button{text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-color:transparent;background:var(--soft)}
 #fw{max-height:45vh;overflow:auto}#fw label{display:block;font-size:13px}
-#cs{display:flex;flex-wrap:wrap;gap:8px}#csurl{flex:1;min-width:260px}#csauth{display:flex;gap:8px;flex-wrap:wrap}#csnote{flex-basis:100%;font-size:12.5px}
+#cs{display:flex;flex-wrap:wrap;gap:8px}#csurl{flex:1;min-width:260px}#tls{display:flex;flex-wrap:wrap;gap:8px}#tls[hidden]{display:none}#tlstarget{flex:1;min-width:260px}#tlsca{min-width:240px}#tlsnote{flex-basis:100%;font-size:12.5px}#csauth{display:flex;gap:8px;flex-wrap:wrap}#csnote{flex-basis:100%;font-size:12.5px}
 #log{flex:1;overflow:auto;padding:20px 18px 8px;scroll-behavior:smooth}
 #log>*{width:100%;max-width:1040px;margin-left:auto;margin-right:auto}
 .welcome{padding-top:6vh}.welcome h1{font-size:26px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}.welcome>p{margin:0 0 26px;color:var(--dim);max-width:62ch}
@@ -59,13 +63,14 @@ footer{padding:6px 18px 14px}
 #form:focus-within{border-color:var(--dim)}
 #q{flex:1;border:0;background:none;resize:none;max-height:180px;padding:7px 0;line-height:1.5;outline:0}
 #form button{padding:8px 20px}
+.tokens{max-width:1040px;margin:4px auto 0;color:var(--dim);font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
 .hint{max-width:1040px;margin:6px auto 0;color:var(--dim);font-size:12px;text-align:center}
 @media(max-width:640px){.brand{flex-basis:100%}header select{max-width:46vw}.hint{display:none}}
 </style></head><body>
 <header><span class="brand"><i></i>FortiCNAPP AI Agent</span>
-<span class="group"><select id="model" aria-label="Model" title="Bifrost model"></select><button id="refresh" type="button" title="Fetch all models from Bifrost">⟳</button></span>
+<span class="group"><select id="model" aria-label="Model" title="Bifrost model"></select><button id="refresh" type="button" title="Fetch all models from Bifrost">⟳</button><select id="mode" aria-label="Reasoning mode" title="Qwen4-35B mode: Thinking reasons before answering; Non-thinking answers directly" hidden><option value="thinking">Thinking</option><option value="fast">Non-thinking</option></select></span>
 <span class="group"><select id="framework" aria-label="Compliance report" title="Pick a framework to fetch its compliance report"><option value="">Loading frameworks…</option></select><button id="fwbtn" type="button" title="Pick several frameworks">Select several</button></span>
-<button id="csbtn" type="button">CodeSec</button><button id="new" type="button">New chat</button></header>
+<button id="csbtn" type="button">CodeSec</button><button id="tlsbtn" type="button" title="TLS and post-quantum test of an endpoint">Crypto compliance</button><button id="kbbtn" type="button" title="Add a wiki the agent can read">Knowledge</button><button id="new" type="button">New chat</button></header>
 <div id="fw" class="panel-bar" hidden></div>
 <form id="cs" class="panel-bar" hidden autocomplete="off">
 <input id="csurl" type="url" required placeholder="https://github.com/org/project (GitHub, GitLab or Bitbucket)" aria-label="Repository link">
@@ -75,13 +80,36 @@ footer{padding:6px 18px 14px}
 <button id="csprivate" type="button">Private repository?</button>
 <div id="csnote" class="dim" role="status">SAST, SCA, secrets, IaC and SBOM with the lacework scanners. A scan takes a few minutes. Dependency analysis runs on this computer: scan repositories you trust.</div>
 </form>
+<form id="tls" class="panel-bar" hidden autocomplete="off">
+<input id="tlstarget" required placeholder="URL or host:port (https://app.example.com or app.example.com:8443)" aria-label="TLS endpoint">
+<input id="tlsca" placeholder="CA bundle path (private CA, optional)" aria-label="CA bundle path">
+<button id="tlsrun" class="primary">Test endpoint</button>
+<div id="tlsnote" class="dim" role="status">Checks the certificate and which RSA, ECDSA, ECDHE and post-quantum families the endpoint accepts. Read-only TLS handshakes from this computer: test endpoints you are allowed to test.</div>
+</form>
+<div id="kb" class="panel-bar" hidden>
+<form id="kbform" autocomplete="off">
+<input id="kbsource" required placeholder="Wiki folder path (/Users/you/my_wiki) or https Git repository link" aria-label="Wiki folder or repository link">
+<span id="kbauth" hidden><input id="kbuser" placeholder="Git user (optional)" aria-label="Git user name for the wiki" autocomplete="off"><input id="kbtoken" type="password" placeholder="Read-only access token" aria-label="Access token for the wiki" autocomplete="new-password"></span>
+<button id="kbpick" type="button">Browse…</button>
+<button id="kbadd" class="primary">Add wiki</button>
+</form>
+<div id="kbnote" class="dim" role="status">Markdown and HTML pages the agent can search and read (PDF files are not read). They are background guidance, not evidence, and are sent to your model when read.</div>
+<div id="kbbrowse" hidden></div>
+<ul id="kblist"></ul>
+</div>
 <main id="log" aria-live="polite"></main>
 <footer><form id="form"><textarea id="q" rows="1" placeholder="Ask about your cloud security" aria-label="Question"></textarea><button id="stop" type="button" hidden>Stop</button><button id="send" class="primary">Ask</button></form>
-<div class="hint">Enter sends, Shift+Enter adds a line. Answers come from read-only tools; check important findings in FortiCNAPP.</div></footer>
+<div class="hint">Enter sends, Shift+Enter adds a line. Answers come from read-only tools; check important findings in FortiCNAPP.</div>
+<div id="tokens" class="tokens" role="status" title="Model tokens used since New chat. Compliance reports and CodeSec scans use none until you ask about them.">This chat: 0 tokens</div></footer>
 <script src="/dashboard.js"></script>
 <script>
 const $=id=>document.getElementById(id), log=$('log'); let history=[], ledger=[];
-function options(list,selected){$('model').replaceChildren(...[...new Set([selected,...list])].map(m=>new Option(m,m,false,m===selected)))}
+const NO_TOKENS={input:0,output:0,context:0};let tokens=NO_TOKENS;
+function showTokens(){$('tokens').textContent=Dash.chatTokens(tokens)}
+// The two modes exist for Qwen4-35B only.
+function showMode(model){$('mode').hidden=!/qwen4-35b/i.test(model)}
+$('mode').value=localStorage.mode||'thinking';$('mode').onchange=()=>localStorage.mode=$('mode').value;
+function options(list,selected){$('model').replaceChildren(...[...new Set([selected,...list])].map(m=>new Option(m,m,false,m===selected)));showMode(selected)}
 async function loadModels(){
   const b=$('refresh'),current=$('model').value||localStorage.model||(await(await fetch('/config')).json()).model;
   options([],current);b.disabled=true;b.textContent='…';
@@ -91,7 +119,7 @@ async function loadModels(){
   }catch(e){b.textContent='⟳ Retry';b.title=e.message}
   b.disabled=false;
 }
-$('refresh').onclick=loadModels;$('model').onchange=()=>localStorage.model=$('model').value;loadModels();
+$('refresh').onclick=loadModels;$('model').onchange=()=>{localStorage.model=$('model').value;showMode($('model').value)};loadModels();
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const cells=l=>l.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,'|'));
 // Minimal markdown: tables and text. Everything goes in via textContent, so no HTML injection.
@@ -145,6 +173,7 @@ function showFinal(e,question,ran){
   }
   const actions=el('div','actions');
   actions.append(button('Copy answer',b=>navigator.clipboard.writeText(e.text).then(()=>{b.textContent='Copied'})));
+  if(e.usage)c.append(el('div','ledger',Dash.answerTokens(e.usage)));
   if(e.ledger.length){
     c.append(el('div','ledger'+(e.unverified?' err':''),`Evidence ledger: ${e.ledger.length} entries, ${e.unverified} unverified claim(s). The check confirms quotes exist, not that conclusions are right.`));
     actions.append(button('Export case',()=>download('case.json',JSON.stringify({question,report:e.text,unverified:e.unverified,ledger:e.ledger},null,2),'application/json')));
@@ -163,7 +192,7 @@ function showResult(step,e,question){
   if(e.evidence_id)step.dataset.eid=e.evidence_id;
   if(Object.keys(e.args).length)step.append(el('div','args',e.tool+' '+JSON.stringify(e.args)));
   const {box,tables}=render(e.output);box.className='out'+(e.is_error?' err':'');
-  const found=e.is_error||['load_skill','enable_tools','lql_guide','read_report','list_queries','list_frameworks'].includes(e.tool)?[]:Dash.datasets(e.output);
+  const found=e.is_error||['load_skill','enable_tools','lql_guide','read_report','list_queries','list_frameworks','wiki_search','wiki_read'].includes(e.tool)?[]:Dash.datasets(e.output);
   found.forEach((t,n)=>{
     step.append(Dash.widget(t,e.output,Dash.toolLabel(e.tool)+(found.length>1?', table '+(n+1):''),[e.evidence_id,question].filter(Boolean).join(': ')));
     step.append(button('CSV',()=>csv([t.columns,...t.rows])));
@@ -191,9 +220,10 @@ $('form').onsubmit=async ev=>{
   // Follow new output only while the reader is already at the bottom.
   const add=n=>{const follow=nearBottom();log.insertBefore(n,wait);if(follow)toBottom();return n};
   let step,done=false,ran='';
+  const earlier=tokens; // counts arrive as running totals for this question
   try{
     const res=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},signal:running.signal,
-      body:JSON.stringify({model:$('model').value.trim(),messages:[...history,{role:'user',content:question}],ledger})});
+      body:JSON.stringify({model:$('model').value.trim(),thinking:$('mode').value!=='fast',messages:[...history,{role:'user',content:question}],ledger})});
     if(!res.ok)throw new Error('Server error '+res.status);
     const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
     while(true){
@@ -203,6 +233,7 @@ $('form').onsubmit=async ev=>{
         const e=JSON.parse(line);
         if(e.type==='tool_call'){step=add(newStep(e.tool));wait.textContent='Running: '+Dash.toolLabel(e.tool)}
         else if(e.type==='tool_result'){const follow=nearBottom();if(!e.is_error)ran=Dash.usedLql(e.tool,e.args)||ran;showResult(step,e,question);wait.textContent='Thinking…';if(follow)toBottom()}
+        else if(e.type==='usage'){tokens={input:earlier.input+e.usage.input,output:earlier.output+e.usage.output,context:e.usage.context};showTokens()}
         else if(e.type==='final'){done=true;history=e.messages;ledger=e.ledger;const card=add(showFinal(e,question,ran));card.scrollIntoView({block:'nearest'})}
         else if(e.type==='error'){done=true;add(el('div','card err',e.error+' Try again, or pick another model.'))}
       }
@@ -310,21 +341,87 @@ $('cs').onsubmit=async ev=>{
   }catch(e){$('csnote').textContent='Scan failed.';log.insertBefore(el('div','card err',e.message),wait)}
   finally{clearInterval(timer);wait.remove();setBusy(false)}
 };
+$('tlsbtn').onclick=()=>{$('tls').hidden=!$('tls').hidden;if(!$('tls').hidden)$('tlstarget').focus()};
+$('tls').onsubmit=async ev=>{
+  ev.preventDefault();const target=$('tlstarget').value.trim();if(!target||$('send').disabled)return;
+  const question='Crypto compliance test: '+target;
+  setBusy(true);clearWelcome();
+  const wait=el('div','card note','Testing TLS handshakes on '+target+'…');log.append(wait);toBottom();
+  try{
+    const d=await postJson('/crypto',{target,ca_bundle:$('tlsca').value.trim()});
+    if(d.error)throw new Error(d.error);
+    $('tls').hidden=true;
+    log.insertBefore(userMessage(question),wait);
+    const card=el('div','card'),tables=Dash.datasets(d.report);
+    tables.forEach((t,n)=>card.append(Dash.widget(t,d.report,n?'Handshake tests':'Summary',question),button('CSV',()=>csv([t.columns,...t.rows]))));
+    card.append(el('pre',null,d.report.split('\n').at(-1)),button('Download report',()=>download(d.name+'-tls.md',d.report,'text/markdown')));
+    log.insertBefore(card,wait);
+    history.push({role:'user',content:question},{role:'assistant',content:d.report});
+    card.scrollIntoView();
+  }catch(e){log.insertBefore(el('div','card err',e.message),wait)}
+  finally{wait.remove();setBusy(false)}
+};
+const postJson=async(url,payload)=>(await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})).json();
+async function loadWikis(){
+  const {sources=[]}=await(await fetch('/wiki')).json();
+  $('kbbtn').textContent=sources.length?'Knowledge ('+sources.length+')':'Knowledge';
+  $('kblist').replaceChildren(...sources.map(s=>{
+    const row=el('li');
+    row.append(el('span',null,s.name+': '+s.pages+' pages, from '+s.origin),button('Remove',async()=>{const d=await postJson('/wiki/remove',{name:s.name});if(d.error)$('kbnote').textContent=d.error;loadWikis()}));
+    return row;
+  }));
+}
+async function browse(path){
+  const box=$('kbbrowse');box.hidden=false;
+  const d=await postJson('/wiki/browse',{path});
+  if(d.error){$('kbnote').textContent=d.error;return}
+  const bar=el('div','crumbs'),grid=el('div','folders');
+  const nav=(label,to)=>{const b=el('button',null,label);b.type='button';b.onclick=()=>browse(to);return b};
+  if(d.parent)bar.append(nav('Up',d.parent));
+  bar.append(nav('Home',''),...d.places.filter(p=>p==='/Volumes').map(p=>nav('External drives',p)),el('span',null,d.path));
+  if(d.usable){const use=el('button','primary','Add this folder ('+d.pages+' pages)');use.type='button';use.onclick=()=>{$('kbsource').value=d.path;box.hidden=true;$('kbform').requestSubmit()};bar.append(use)}
+  const close=el('button',null,'Close');close.type='button';close.onclick=()=>{box.hidden=true};bar.append(close);
+  grid.append(...d.folders.map(f=>{const b=nav(f.name,f.path);b.title=f.path;return b}));
+  box.replaceChildren(bar,d.folders.length?grid:el('div','dim','No folders inside this one.'));
+}
+$('kbpick').onclick=()=>browse($('kbsource').value.startsWith('/')?$('kbsource').value:'').catch(e=>{$('kbnote').textContent=e.message});
+$('kbbtn').onclick=()=>{$('kb').hidden=!$('kb').hidden;if(!$('kb').hidden){$('kbsource').focus();loadWikis()}};
+$('kbsource').oninput=()=>{$('kbtoken').value=''};
+$('kbform').onsubmit=async ev=>{
+  ev.preventDefault();const source=$('kbsource').value.trim();if(!source||$('kbadd').disabled)return;
+  $('kbadd').disabled=true;$('kbnote').textContent='Adding…';
+  try{
+    const d=await postJson('/wiki',{source,username:$('kbuser').value.trim(),token:$('kbtoken').value});
+    if(d.auth_required){$('kbauth').hidden=false;$('kbnote').textContent=d.error+' Then press Add wiki again.';$('kbtoken').focus();return}
+    if(d.error)throw new Error(d.error);
+    $('kbsource').value=$('kbtoken').value='';$('kbauth').hidden=true;
+    $('kbnote').textContent='Added '+d.name+' ('+d.pages+' pages). Ask a question; start it with "From the wiki" to make sure it is used.'+(d.skipped_unlinked?' '+d.skipped_unlinked+' pages not linked from index.html were left out.':'')+(d.skipped_pdf?' '+d.skipped_pdf+' PDF files are not read.':'');
+    await loadWikis();
+  }catch(e){$('kbnote').textContent=e.message}
+  finally{$('kbadd').disabled=false}
+};
+loadWikis().catch(()=>{});
 const STARTERS={
   'Investigate':['Investigate the most recent high severity alert','Show the top alerts in the last 7 days'],
   'Exposure':['Which internet-exposed hosts have critical vulnerabilities?','List unencrypted RDS instances'],
-  'Posture':['Which IAM users have console access without MFA?','Which S3 buckets are outside Canada?']};
+  'Posture':['Which IAM users have console access without MFA?','Which S3 buckets are outside Canada?'],
+  // These fetch the framework report directly, without the model.
+  'Cloud Framework Compliance':[['AWS compliance report, all frameworks',['all:AWS']],['Azure compliance report, all frameworks',['all:AZURE']],
+    ['GCP compliance report, all frameworks',['all:GCP']],['OCI compliance report, all frameworks',['all:OCI']]]};
 function welcome(){
   const box=el('div','welcome'),grid=el('div','starters');
   box.append(el('h1',null,'What do you want to check?'),el('p',null,'Ask in plain words. I am your FortiCNAPP expert: I can investigate alerts, generate compliance reports and show you how to remediate findings. In investigation reports, I check each claim against the evidence I collected.'));
   for(const [title,asks] of Object.entries(STARTERS)){
     const s=el('section');s.append(el('h2',null,title));
-    for(const text of asks){const b=el('button',null,text);b.type='button';b.onclick=()=>{if($('send').disabled)return;$('q').value=text;$('form').requestSubmit()};s.append(b)}
+    for(const ask of asks){
+      const [text,names]=Array.isArray(ask)?ask:[ask],b=el('button',null,text);b.type='button';
+      b.onclick=()=>{if($('send').disabled)return;if(names){complianceReport(names,text);return}$('q').value=text;$('form').requestSubmit()};s.append(b);
+    }
     grid.append(s);
   }
   box.append(grid);return box;
 }
 function clearWelcome(){if(log.firstChild?.className==='welcome')log.replaceChildren()}
-$('new').onclick=()=>{history=[];ledger=[];log.replaceChildren(welcome());$('q').focus()};
+$('new').onclick=()=>{history=[];ledger=[];tokens=NO_TOKENS;showTokens();log.replaceChildren(welcome());$('q').focus()};
 log.replaceChildren(welcome());
 </script></body></html>

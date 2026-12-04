@@ -219,6 +219,17 @@
     return `${n} ${n === 1 ? 'row' : 'rows'}`;
   }
 
+  const count = n => n.toLocaleString('en-US');
+
+  function answerTokens(u) {
+    return u ? `Tokens: ${count(u.input)} in, ${count(u.output)} out over ${u.calls} model ${u.calls === 1 ? 'call' : 'calls'}. Last prompt ${count(u.context)}.` : '';
+  }
+
+  function chatTokens(u) {
+    const total = u.input + u.output;
+    return total ? `This chat: ${count(total)} tokens (${count(u.input)} in, ${count(u.output)} out). Last prompt ${count(u.context)}.` : 'This chat: 0 tokens';
+  }
+
   // ── DOM ──────────────────────────────────────────────────────────────────
   function el(tag, cls, content) {
     const e = document.createElement(tag);
@@ -322,5 +333,5 @@
     return root;
   }
 
-  Object.assign(exports, { datasets, distributions, metadata, alerts, filterRows, formatLql, usedLql, segments, answer, frameworkMenu, scanProgress, blocks, inline, toolLabel, stepSummary, markdown, lqlBlock, widget });
+  Object.assign(exports, { datasets, distributions, metadata, alerts, filterRows, formatLql, usedLql, segments, answer, frameworkMenu, scanProgress, blocks, inline, toolLabel, stepSummary, markdown, lqlBlock, answerTokens, chatTokens, widget });
 })(typeof module !== 'undefined' ? module.exports : (window.Dash = {}));

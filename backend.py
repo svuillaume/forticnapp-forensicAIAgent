@@ -10,6 +10,8 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 import frameworks
+import tlscheck
+import wiki
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -82,6 +84,15 @@ FRAMEWORK_TOOLS = [
 ]
 
 
+TLS_TOOL = {
+    'name': 'tls_check',
+    'description': 'TLS handshake tests of one endpoint the user named: RSA/ECDSA certificates, classical and '
+                   'post-quantum (ML-KEM, hybrid) key exchange.',
+    'input_schema': {'type': 'object', 'properties': {'target': {'type': 'string', 'description': 'URL or host:port'}},
+                     'required': ['target']},
+}
+
+
 def _framework_tool(name, args):
     if name == 'framework_findings':
         names = args.get('frameworks') or []
@@ -111,9 +122,27 @@ def _post(payload):
                 raise RuntimeError(f'Cannot reach {BASE_URL}: {e.reason}') from e
 
 
-def model_caller(model):
+# Qwen4-35B: the model card's sampling settings for its two modes. The gateway ignores
+# presence_penalty, min_p and repetition_penalty, so they are not sent. Output caps are kept far
+# below the card's maximums so a runaway answer cannot outlast the request timeout.
+QWEN4_MODES = {
+    True:  {'temperature': 1.0, 'top_p': 0.95, 'top_k': 20, 'max_tokens': 32768,
+            'thinking': {'type': 'enabled', 'budget_tokens': 24576}},
+    False: {'temperature': 0.7, 'top_p': 0.8, 'top_k': 20, 'max_tokens': 8192, 'thinking': {'type': 'disabled'}},
+}
+
+
+def is_qwen4(model):
+    return 'qwen4-35b' in model.lower()
+
+
+def settings(model, thinking=True):
+    return dict(QWEN4_MODES[bool(thinking)]) if is_qwen4(model) else {'temperature': 0.1, 'max_tokens': 6000}
+
+
+def model_caller(model, thinking=True):
     async def call(system, messages, tools):
-        payload = {'model': model, 'max_tokens': 6000, 'temperature': 0.1, 'system': system, 'messages': messages}
+        payload = {'model': model, **settings(model, thinking), 'system': system, 'messages': messages}
         if tools:
             payload['tools'] = tools
         return await asyncio.to_thread(_post, payload)
@@ -131,13 +160,19 @@ async def mcp_session():
                 await session.initialize()
                 listed = (await session.list_tools()).tools
                 tools = [{'name': t.name, 'description': (t.description or '').split('REPORTING (')[0][:1500],
-                          'input_schema': t.inputSchema} for t in listed] + [LQL_GUIDE_TOOL, *FRAMEWORK_TOOLS]
+                          'input_schema': t.inputSchema} for t in listed] + [LQL_GUIDE_TOOL, *FRAMEWORK_TOOLS, TLS_TOOL]
+                if wiki.sources():
+                    tools += wiki.tools()
 
                 async def call_tool(name, args):
                     if name == 'lql_guide':
                         prompt = await session.get_prompt('generate_lql', {'requirement': args.get('requirement', '')})
                         # Drop the prompt's "save, run and write a report" instructions.
                         return prompt.messages[0].content.text.split('Do this end to end')[0]
+                    if name == 'tls_check':
+                        return (await asyncio.to_thread(tlscheck.scan, str(args.get('target', ''))))['report']
+                    if name in ('wiki_search', 'wiki_read'):
+                        return await asyncio.to_thread(wiki.call, name, args)
                     if name in ('list_frameworks', 'framework_findings'):
                         return await asyncio.to_thread(_framework_tool, name, args)
                     result = await session.call_tool(name, args)

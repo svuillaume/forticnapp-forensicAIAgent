@@ -160,3 +160,12 @@ test('tool steps read in plain words', () => {
   assert.strictEqual(D.stepSummary('Error: nope', true), 'failed');
   assert.strictEqual(D.stepSummary('Enabled: x', false), '');
 });
+
+test('token counts read plainly', () => {
+  const usage = { input: 12345, output: 678, calls: 3, context: 8000 };
+  assert.strictEqual(D.answerTokens(usage), 'Tokens: 12,345 in, 678 out over 3 model calls. Last prompt 8,000.');
+  assert.strictEqual(D.answerTokens({ ...usage, calls: 1 }), 'Tokens: 12,345 in, 678 out over 1 model call. Last prompt 8,000.');
+  assert.strictEqual(D.answerTokens(null), '');
+  assert.strictEqual(D.chatTokens({ input: 20000, output: 1000, context: 9500 }), 'This chat: 21,000 tokens (20,000 in, 1,000 out). Last prompt 9,500.');
+  assert.strictEqual(D.chatTokens({ input: 0, output: 0, context: 0 }), 'This chat: 0 tokens');
+});
