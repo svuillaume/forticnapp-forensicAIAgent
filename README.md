@@ -7,8 +7,21 @@ result as a table, and sums up what matters.
 
 ## Run
 
-    uv venv .venv && uv pip install -p .venv -r requirements.txt
-    .venv/bin/python app.py  # http://localhost:8765
+    git clone https://github.com/svuillaume/forticnapp-forensicAIAgent.git
+    cd forticnapp-forensicAIAgent
+    ./start.sh            # http://localhost:8765
+
+`start.sh` (macOS and Linux) creates `.venv`, installs the requirements, reports missing tools, asks
+for an admin password on first run, then starts the app. `PORT=9000 ./start.sh` changes the port.
+
+| Needed | For |
+|---|---|
+| Python 3.10 or newer (`uv` is used if present) | The app |
+| A Bifrost URL and virtual key, or an OpenAI or Claude API key | The model |
+| A FortiCNAPP API key `.json` | Tenant data |
+| `lacework` CLI with `sca` and `iac` components, `git` | CodeSec |
+| OpenSSL 3.5 or newer | Crypto compliance |
+| Node | JavaScript tests only |
 
 No `.env` file is read. In the page, enter the Bifrost URL and virtual key in **Admin** (or choose
 OpenAI or Claude API there), and upload the FortiCNAPP API key with **Admin**. Keys are not saved, so enter
@@ -18,11 +31,12 @@ them again after a restart or reload; only the Bifrost URL is remembered by the 
 
 | File | Role |
 |---|---|
+| `lql/mcp_server.py` | MCP server: LQL, compliance and API tools (saved queries go to `lql/lql_queries/`, gitignored) |
 | `agent.py` | Agent loop, tool allowlist, skills, step budget |
 | `ledger.py` | Evidence ledger and claim checking |
 | `package.json` | Lets Node run the dashboard tests |
 | `dashboard.js`, `dashboard.css` | Result dashboards (rules in `docs/rendering.md`) |
-| `~/claude_cnapp/lql/forensic_tools.py` | Read-only API tools (`fc_*`), shown to the model by category |
+| `lql/forensic_tools.py` | Read-only API tools (`fc_*`), shown to the model by category |
 | `wiki.py` | Knowledge wikis: add folders or repositories, search and read their pages |
 | `codesec.py` | Clones a GitHub/GitLab/Bitbucket repo; runs `lacework sca scan` (SAST, SCA, secrets, SBOM) and `lacework iac scan` |
 | `creds.py` | FortiCNAPP API key uploaded from the Admin panel, kept in memory |
@@ -47,6 +61,7 @@ marked Unverified. This proves quotes exist, not that conclusions are correct.
 ## Test
 
     .venv/bin/python -m unittest
+    (cd lql && ../.venv/bin/python -m unittest)
     node --test tests/*.test.js
 
 ## Qwen4-35B modes

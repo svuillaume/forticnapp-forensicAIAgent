@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 MODEL    = 'qwen4-35b-a3b-local'
-LQL_DIR  = os.path.expanduser(os.environ.get('LQL_MCP_DIR', '~/claude_cnapp/lql'))
+LQL_DIR  = os.path.expanduser(os.environ.get('LQL_MCP_DIR') or os.path.join(HERE, 'lql'))
 # FortiCNAPP tools that only read local files, so they work without an API key.
 OFFLINE_TOOLS = {'lql_guide', 'list_queries', 'read_report', 'save_lql'}
 

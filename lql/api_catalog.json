@@ -1,0 +1,933 @@
+[
+ {
+  "name": "fc_alerts_search",
+  "category": "alerts",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Alerts/search",
+  "purpose": "Search alerts by severity, status or type.",
+  "fields": [
+   "alertId",
+   "alertType",
+   "alertName",
+   "alertInfo",
+   "severity",
+   "internetExposure",
+   "reachability",
+   "derivedFields",
+   "startTime",
+   "endTime",
+   "lastUserUpdatedTime",
+   "status"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_alert_details",
+  "category": "alerts",
+  "kind": "alert",
+  "method": "GET",
+  "path": "/api/v2/Alerts/{alertId}",
+  "purpose": "One alert: Details, Investigation, Events, RelatedAlerts, Timeline or ObservationTimeline.",
+  "fields": [
+   "recordUuid",
+   "observationPivotEntityUuids",
+   "observationType",
+   "description",
+   "entities",
+   "relationships",
+   "startEpoch",
+   "endEpoch",
+   "formalTags"
+  ],
+  "param": "alertId"
+ },
+ {
+  "name": "fc_alert_entities",
+  "category": "alerts",
+  "kind": "alert_get",
+  "method": "GET",
+  "path": "/api/v2/Alerts/Entities/{alertId}",
+  "purpose": "Entities (machines, IPs) tied to an alert.",
+  "fields": [
+   "entities",
+   "countOfEntities"
+  ],
+  "param": "alertId"
+ },
+ {
+  "name": "fc_alert_entity_details",
+  "category": "alerts",
+  "kind": "entity",
+  "method": "GET",
+  "path": "/api/v2/Alerts/EntityDetails/{alertId}",
+  "purpose": "Context for one IP or machine of an alert.",
+  "fields": [
+   "criticalAndHighRisk",
+   "machineProperties",
+   "machineTagSummary",
+   "customResourceGroups",
+   "cloudServiceProvider",
+   "networkActivityOverview"
+  ],
+  "param": "alertId"
+ },
+ {
+  "name": "fc_events_search",
+  "category": "alerts",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Events/search",
+  "purpose": "Raw detection events.",
+  "fields": [
+   "id",
+   "startTime",
+   "endTime",
+   "eventType",
+   "srcEvent",
+   "srcType",
+   "dstEvent",
+   "dstType",
+   "eventCount"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_cloud_activities_search",
+  "category": "threat",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/CloudActivities/search",
+  "purpose": "Cloud API activity (who did what).",
+  "fields": [
+   "startTime",
+   "endTime",
+   "eventType",
+   "eventId",
+   "eventModel",
+   "eventActor",
+   "entityMap"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_user_logins_search",
+  "category": "threat",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Activities/UserLogins/search",
+  "purpose": "Host user logins.",
+  "fields": [
+   "createdTime",
+   "mid",
+   "activityTime",
+   "activityType",
+   "username",
+   "uid",
+   "sourceIpAddr"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_connections_search",
+  "category": "threat",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Activities/Connections/search",
+  "purpose": "Network connections between machines and IPs.",
+  "fields": [
+   "startTime",
+   "endTime",
+   "srcEntityType",
+   "srcEntityId",
+   "dstEntityType",
+   "dstEntityId",
+   "srcInBytes",
+   "srcOutBytes",
+   "dstInBytes",
+   "dstOutBytes",
+   "endpointDetails",
+   "numConns"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_dns_search",
+  "category": "threat",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Activities/DNSs/search",
+  "purpose": "DNS lookups.",
+  "fields": [
+   "createdTime",
+   "mid",
+   "fqdn",
+   "hostIpAddr",
+   "ttl",
+   "dnsServerIp"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_changed_files_search",
+  "category": "threat",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Activities/ChangedFiles/search",
+  "purpose": "Files that changed on hosts.",
+  "fields": [
+   "startTime",
+   "endTime",
+   "mid",
+   "filePath",
+   "filedataHash",
+   "mtime",
+   "size",
+   "threatInfo"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_audit_logs_search",
+  "category": "threat",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/AuditLogs/search",
+  "purpose": "FortiCNAPP console and API audit log.",
+  "fields": [
+   "createdTime",
+   "accountName",
+   "userName",
+   "eventName",
+   "userAction",
+   "eventDescription"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_processes_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/Processes/search",
+  "purpose": "Processes on hosts.",
+  "fields": [
+   "startTime",
+   "endTime",
+   "mid",
+   "pid",
+   "ppid",
+   "username",
+   "uid",
+   "filePath",
+   "cmdlineHash",
+   "podName",
+   "processStartTime",
+   "containerId"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_command_lines_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/CommandLines/search",
+  "purpose": "Command lines executed.",
+  "fields": [
+   "createdTime",
+   "cmdlineHash",
+   "cmdline"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_files_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/Files/search",
+  "purpose": "Files seen on hosts, with hashes.",
+  "fields": [
+   "createdTime",
+   "mid",
+   "filePath",
+   "filedataHash",
+   "size",
+   "mtime"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_new_file_hashes_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/NewFileHashes/search",
+  "purpose": "Newly seen file hashes.",
+  "fields": [
+   "startTime",
+   "endTime",
+   "filedataHash"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_users_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/Users/search",
+  "purpose": "OS users on machines.",
+  "fields": [
+   "createdTime",
+   "mid",
+   "username",
+   "uid",
+   "primaryGroupName",
+   "otherGroupNames"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_machines_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/Machines/search",
+  "purpose": "Machines.",
+  "fields": [
+   "startTime",
+   "endTime",
+   "mid",
+   "hostname",
+   "machineTags",
+   "primaryIpAddr",
+   "entityType"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_machine_details_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/MachineDetails/search",
+  "purpose": "Machine details: hostname, OS, tags.",
+  "fields": [
+   "createdTime",
+   "mid",
+   "hostname",
+   "domain",
+   "os",
+   "osVersion",
+   "kernel",
+   "kernelRelease",
+   "kernelVersion",
+   "tags",
+   "awsInstanceId",
+   "awsZone"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_network_interfaces_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/NetworkInterfaces/search",
+  "purpose": "Network interfaces.",
+  "fields": [
+   "createdTime",
+   "mid",
+   "name",
+   "hwAddr",
+   "ipAddr"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_internal_ips_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/InternalIPAddresses/search",
+  "purpose": "Internal IP addresses.",
+  "fields": [
+   "startTime",
+   "endTime",
+   "ipAddr",
+   "mid"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_applications_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/Applications/search",
+  "purpose": "Applications running on hosts.",
+  "fields": [
+   "startTime",
+   "endTime",
+   "mid",
+   "appName",
+   "exePath",
+   "username",
+   "propsMachine",
+   "containerInfo",
+   "netStats",
+   "props"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_packages_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/Packages/search",
+  "purpose": "Installed packages.",
+  "fields": [
+   "createdTime",
+   "mid",
+   "packageName",
+   "version",
+   "arch"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_containers_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/Containers/search",
+  "purpose": "Running containers.",
+  "fields": [
+   "startTime",
+   "endTime",
+   "mid",
+   "containerName",
+   "podName",
+   "imageId",
+   "propsContainer",
+   "tags"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_images_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/Images/search",
+  "purpose": "Container images.",
+  "fields": [
+   "createdTime",
+   "mid",
+   "imageId",
+   "repo",
+   "tag",
+   "size",
+   "containerType"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_k8s_pods_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Entities/K8sPods/search",
+  "purpose": "Kubernetes pods.",
+  "fields": [
+   "startTime",
+   "endTime",
+   "mid",
+   "podName",
+   "primaryIpAddr",
+   "propsContainer"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_agent_info_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/AgentInfo/search",
+  "purpose": "Agent coverage and status.",
+  "fields": [
+   "agentVersion",
+   "createdTime",
+   "hostname",
+   "ipAddr",
+   "lastUpdate",
+   "mid",
+   "mode",
+   "os",
+   "status",
+   "tags"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_inventory_resources_search",
+  "category": "forensic",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Inventory/search",
+  "purpose": "Cloud resource inventory. extra needs {\"csp\":\"AWS\"|\"AZURE\"|\"GCP\"}.",
+  "fields": [
+   "apiKey",
+   "cloudDetails",
+   "csp",
+   "endTime",
+   "resourceConfig",
+   "resourceId",
+   "resourceRegion",
+   "resourceTags",
+   "resourceType",
+   "service",
+   "startTime",
+   "status",
+   "urn"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_compliance_evaluations_search",
+  "category": "compliance",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Configs/ComplianceEvaluations/search",
+  "purpose": "Compliance results per resource. extra needs {\"dataset\":\"AwsCompliance\"|\"AzureCompliance\"|\"GcpCompliance\"|\"OciCompliance\"}.",
+  "fields": [
+   "account",
+   "evalType",
+   "id",
+   "reason",
+   "recommendation",
+   "region",
+   "reportTime",
+   "resource",
+   "section",
+   "severity",
+   "status"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_policies_search",
+  "category": "compliance",
+  "kind": "filter",
+  "method": "POST",
+  "path": "/api/v2/Policies/search",
+  "purpose": "Search policies.",
+  "fields": [
+   "policyType",
+   "queryId",
+   "title",
+   "enabled",
+   "description",
+   "remediation",
+   "severity",
+   "limit",
+   "evalFrequency",
+   "alertEnabled",
+   "alertProfile",
+   "tags",
+   "policyId",
+   "evaluatorId",
+   "owner",
+   "lastUpdateTime",
+   "lastUpdateUser",
+   "exceptionConfiguration"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_policy_details",
+  "category": "compliance",
+  "kind": "get",
+  "method": "GET",
+  "path": "/api/v2/Policies/{policyId}",
+  "purpose": "One policy: query, severity, remediation.",
+  "fields": [
+   "policyType",
+   "queryId",
+   "title",
+   "enabled",
+   "description",
+   "remediation",
+   "severity",
+   "limit",
+   "evalFrequency",
+   "alertEnabled",
+   "alertProfile",
+   "tags",
+   "policyId",
+   "evaluatorId",
+   "owner",
+   "lastUpdateTime",
+   "lastUpdateUser",
+   "exceptionConfiguration"
+  ],
+  "param": "policyId"
+ },
+ {
+  "name": "fc_policy_exceptions",
+  "category": "compliance",
+  "kind": "list",
+  "method": "GET",
+  "path": "/api/v2/Exceptions",
+  "purpose": "Policy exceptions that hide findings.",
+  "fields": [
+   "description",
+   "constraints",
+   "exceptionId"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_resource_groups",
+  "category": "compliance",
+  "kind": "list",
+  "method": "GET",
+  "path": "/api/v2/ResourceGroups",
+  "purpose": "Resource groups.",
+  "fields": [
+   "name",
+   "description",
+   "resourceType",
+   "query",
+   "enabled",
+   "resourceGroupGuid",
+   "guid",
+   "isDefaultBoolean",
+   "updatedBy",
+   "updatedTime"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_cloud_accounts",
+  "category": "compliance",
+  "kind": "list",
+  "method": "GET",
+  "path": "/api/v2/CloudAccounts",
+  "purpose": "Cloud integrations and their state (ingestion health).",
+  "fields": [
+   "name",
+   "type",
+   "enabled",
+   "cloudId",
+   "cloudIdType",
+   "data",
+   "isOrg",
+   "props",
+   "createdOrUpdatedBy",
+   "createdOrUpdatedTime",
+   "intgGuid",
+   "state"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_azure_subscriptions",
+  "category": "compliance",
+  "kind": "list",
+  "method": "GET",
+  "path": "/api/v2/Configs/AzureSubscriptions",
+  "purpose": "Azure subscriptions.",
+  "fields": [
+   "tenant",
+   "subscriptions"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_gcp_projects",
+  "category": "compliance",
+  "kind": "list",
+  "method": "GET",
+  "path": "/api/v2/Configs/GcpProjects",
+  "purpose": "GCP projects.",
+  "fields": [
+   "organization",
+   "projects"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_host_vulns_search",
+  "category": "vulnerability",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Vulnerabilities/Hosts/search",
+  "purpose": "Host vulnerabilities.",
+  "fields": [
+   "startTime",
+   "endTime",
+   "vulnId",
+   "mid",
+   "machineTags",
+   "evalCtx",
+   "evalGuid",
+   "featureKey",
+   "packageStatus",
+   "severity",
+   "fixInfo",
+   "status",
+   "cveProps",
+   "props",
+   "riskScore",
+   "riskInfo",
+   "cveRiskScore",
+   "cveRiskInfo",
+   "hostRiskScore",
+   "hostRiskInfo"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_container_vulns_search",
+  "category": "vulnerability",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/Vulnerabilities/Containers/search",
+  "purpose": "Container image vulnerabilities.",
+  "fields": [
+   "startTime",
+   "vulnId",
+   "imageId",
+   "evalCtx",
+   "evalGuid",
+   "featureKey",
+   "featureProps",
+   "packageStatus",
+   "fixInfo",
+   "severity",
+   "status",
+   "props",
+   "riskScore",
+   "riskInfo",
+   "cveRiskScore",
+   "cveRiskInfo",
+   "imageRiskScore",
+   "imageRiskInfo"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_host_vuln_observations_search",
+  "category": "vulnerability",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/VulnerabilityObservations/Hosts/search",
+  "purpose": "Host vulnerability observations.",
+  "fields": [
+   "hostMachineId",
+   "hostFirstDiscoveredTime",
+   "hostLastDiscoveredTime",
+   "agentLastDiscoveredTime",
+   "agentlessLastDiscoveredTime",
+   "hostName",
+   "hostRiskScore",
+   "osNamespace",
+   "osName",
+   "osVersion",
+   "osType",
+   "osOutOfDate",
+   "osUpdatesDisabled",
+   "osRebootRequired",
+   "osEolDate",
+   "externalIp",
+   "internalIp",
+   "publicFacing",
+   "internetExposed",
+   "internetExposedLastUpdated",
+   "zone",
+   "machineImage",
+   "machineTags",
+   "coverageType",
+   "avdEnabled",
+   "hostLastEvalTime",
+   "accountId",
+   "accountAlias",
+   "organizationId",
+   "cloudProvider"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_image_vuln_observations_search",
+  "category": "vulnerability",
+  "kind": "search",
+  "method": "POST",
+  "path": "/api/v2/VulnerabilityObservations/Images/search",
+  "purpose": "Image vulnerability observations.",
+  "fields": [
+   "imageId",
+   "imageDigests",
+   "imageNames",
+   "os",
+   "imageSize",
+   "imageRegistries",
+   "imageRepositories",
+   "imageRiskScore",
+   "internetExposed",
+   "internetExposedLastUpdated",
+   "imageLastScanTime",
+   "imageCreatedTime",
+   "imageType",
+   "imageTags",
+   "imageScanStatus",
+   "imageScanErrorMessage",
+   "imageLatestScanSuccessful",
+   "imageLatestSuccessfulScanTime",
+   "imageRequestSources",
+   "imageFirstDiscoveredTime",
+   "imageLastDiscoveredTime",
+   "hasAvdEnabledContainers",
+   "activeContainerCount",
+   "hasActiveContainers",
+   "packageLastActiveTime",
+   "observationFixedTime",
+   "observationVulnerableSinceTime",
+   "vulnId",
+   "packageName",
+   "packageNamespace"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_vuln_exceptions",
+  "category": "vulnerability",
+  "kind": "list",
+  "method": "GET",
+  "path": "/api/v2/VulnerabilityExceptions",
+  "purpose": "Vulnerability exceptions that hide findings.",
+  "fields": [
+   "exceptionName",
+   "exceptionReason",
+   "resourceScope",
+   "vulnerabilityCriteria",
+   "expiryTime",
+   "state",
+   "props",
+   "exceptionType",
+   "exceptionGuid",
+   "createdTime",
+   "updatedTime"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_vuln_policies",
+  "category": "vulnerability",
+  "kind": "list",
+  "method": "GET",
+  "path": "/api/v2/VulnerabilityPolicies",
+  "purpose": "Vulnerability policies.",
+  "fields": [
+   "policyType",
+   "policyName",
+   "policyEvalType",
+   "severity",
+   "failOnViolation",
+   "alertOnViolation",
+   "state",
+   "filter",
+   "props",
+   "policyGuid",
+   "createdTime",
+   "updatedTime",
+   "isDefault"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_datasources",
+  "category": "query",
+  "kind": "list",
+  "method": "GET",
+  "path": "/api/v2/Datasources",
+  "purpose": "All LQL datasources.",
+  "fields": [
+   "name",
+   "description",
+   "resultSchema",
+   "sourceRelationships"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_datasource_details",
+  "category": "query",
+  "kind": "get",
+  "method": "GET",
+  "path": "/api/v2/Datasources/{datasource}",
+  "purpose": "Fields of one LQL datasource. Use before writing LQL.",
+  "fields": [
+   "name",
+   "description",
+   "resultSchema",
+   "sourceRelationships"
+  ],
+  "param": "datasource"
+ },
+ {
+  "name": "fc_saved_queries",
+  "category": "query",
+  "kind": "list",
+  "method": "GET",
+  "path": "/api/v2/Queries",
+  "purpose": "Queries saved in FortiCNAPP.",
+  "fields": [
+   "queryText",
+   "queryId",
+   "evaluatorId",
+   "owner",
+   "lastUpdateTime",
+   "lastUpdateUser",
+   "resultSchema"
+  ],
+  "param": null
+ },
+ {
+  "name": "fc_query_details",
+  "category": "query",
+  "kind": "get",
+  "method": "GET",
+  "path": "/api/v2/Queries/{queryId}",
+  "purpose": "One saved query.",
+  "fields": [
+   "queryText",
+   "queryId",
+   "evaluatorId",
+   "owner",
+   "lastUpdateTime",
+   "lastUpdateUser",
+   "resultSchema"
+  ],
+  "param": "queryId"
+ },
+ {
+  "name": "fc_validate_lql",
+  "category": "query",
+  "kind": "validate",
+  "method": "POST",
+  "path": "/api/v2/Queries/validate",
+  "purpose": "Check LQL syntax without running it.",
+  "fields": [
+   "evaluatorId",
+   "queryText",
+   "queryId",
+   "resultSchema"
+  ],
+  "param": null
+ }
+]
