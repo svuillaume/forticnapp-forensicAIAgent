@@ -83,8 +83,8 @@ def _client(lql_dir):
         raise ValueError(creds.NEEDED)
     if lql_dir not in sys.path:
         sys.path.append(lql_dir)
-    import mcp_server
-    return mcp_server
+    import lw_api
+    return lw_api
 
 
 def fetch_catalog(lql_dir):

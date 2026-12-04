@@ -78,9 +78,9 @@ class Use(Base):
 
     def test_a_cached_token_of_the_old_key_is_dropped(self):
         fake = SimpleNamespace(_lw_token='old', _lw_token_expiry=9e9)
-        original = sys.modules.get('mcp_server')
-        sys.modules['mcp_server'] = fake
-        self.addCleanup(lambda: sys.modules.__setitem__('mcp_server', original) if original else sys.modules.pop('mcp_server'))
+        original = sys.modules.get('lw_api')
+        sys.modules['lw_api'] = fake
+        self.addCleanup(lambda: sys.modules.__setitem__('lw_api', original) if original else sys.modules.pop('lw_api'))
         creds.upload(FILE)
         self.assertIsNone(fake._lw_token)
 

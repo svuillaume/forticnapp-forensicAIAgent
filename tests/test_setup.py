@@ -11,7 +11,7 @@ ROOT = mcp_client.ROOT
 class SelfContained(unittest.TestCase):
     def test_the_mcp_server_ships_with_the_repo(self):
         self.assertEqual(mcp_client.MCP_DIR, os.path.join(ROOT, 'mcp_tools'))
-        for name in ('mcp_server.py', 'lql_sources.py', 'forensic_tools.py', 'api_catalog.json'):
+        for name in ('mcp_server.py', 'lw_api.py', 'lql_tools.py', 'posture_tools.py', 'lql_prompt.py', 'lql_report.py', 'lql_sources.py', 'forensic_tools.py', 'api_catalog.json'):
             self.assertTrue(os.path.isfile(os.path.join(ROOT, 'mcp_tools', name)), name)
 
     def test_it_reads_no_env_file(self):

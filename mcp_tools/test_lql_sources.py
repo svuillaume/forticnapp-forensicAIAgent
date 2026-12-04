@@ -69,8 +69,10 @@ class Hints(unittest.TestCase):
 
 class Prompt(unittest.TestCase):
     def test_prompt_has_no_anchored_region_examples(self):
-        with open('mcp_server.py') as f:
-            text = f.read()
+        text = ''
+        for name in ('lql_prompt.py', 'lql_tools.py', 'lql_report.py'):
+            with open(name) as f:
+                text += f.read()
         self.assertNotIn("RLIKE '^", text)
         for wrong in ('LW_CFG_AWS_S3_BUCKETS', 'LW_CFG_AWS_RDS_INSTANCES', 'LW_CFG_GCP_COMPUTE_INSTANCES',
                       'LW_CFG_AZURE_COMPUTE_VMS', 'LW_HE_PROCESSES_OPEN_PORTS', 'RESOURCE_CONFIG:MfaActive'):

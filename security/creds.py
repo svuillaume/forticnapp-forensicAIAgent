@@ -46,7 +46,7 @@ NEEDED = 'No FortiCNAPP API key. Upload it with Admin.'
 
 
 def _forget_token():
-    client = sys.modules.get('mcp_server')  # the in-process client used for compliance reports
+    client = sys.modules.get('lw_api')  # the in-process client used for compliance reports
     if client:
         client._lw_token, client._lw_token_expiry = None, 0
 

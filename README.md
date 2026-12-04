@@ -33,7 +33,10 @@ them again after a restart or reload; only the Bifrost URL is remembered by the 
 
 | File | Role |
 |---|---|
-| `mcp_tools/mcp_server.py` | MCP server: LQL, compliance and API tools (saved queries go to `mcp_tools/lql_queries/`, gitignored) |
+| `mcp_tools/mcp_server.py` | MCP server: registers the tools below |
+| `mcp_tools/lql_tools.py`, `lql_prompt.py`, `lql_report.py` | LQL writing and running; saved queries go to `mcp_tools/lql_queries/` (gitignored) |
+| `mcp_tools/posture_tools.py` | Alerts, risky hosts, inventory, compliance and vulnerability tools |
+| `mcp_tools/lw_api.py` | FortiCNAPP API client |
 | `core/agent.py` | Agent loop, tool allowlist, skills, step budget |
 | `core/ledger.py` | Evidence ledger and claim checking |
 | `package.json` | Lets Node run the dashboard tests |
