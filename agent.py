@@ -98,7 +98,7 @@ def _enable_tool(hidden):
 
 def _for_history(messages):
     """Drop thinking and the one-off out-of-steps note before the chat is kept."""
-    return [{**m, 'content': [b for b in m['content'] if b.get('type') != 'thinking' and b.get('text') != OUT_OF_STEPS]}
+    return [{**m, 'content': [b for b in m['content'] if b.get('type') not in ('thinking', 'redacted_thinking') and b.get('text') != OUT_OF_STEPS]}
             if isinstance(m['content'], list) else m for m in messages]
 
 
@@ -169,7 +169,7 @@ async def run_agent(messages, tools, call_model, call_tool, max_steps=6, skills=
             return
 
         step += 1
-        kinds = ('text', 'tool_use', 'thinking') if keep_thinking else ('text', 'tool_use')
+        kinds = ('text', 'tool_use', 'thinking', 'redacted_thinking') if keep_thinking else ('text', 'tool_use')
         messages.append({'role': 'assistant', 'content': [b for b in content if b.get('type') in kinds]})
         results = []
         for use in uses:

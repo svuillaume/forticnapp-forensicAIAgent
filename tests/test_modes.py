@@ -23,7 +23,7 @@ class Settings(unittest.TestCase):
 
     def test_payload_carries_the_mode(self):
         sent = []
-        original, backend._post = backend._post, lambda p: sent.append(p) or {}
+        original, backend._post = backend._post, lambda p, *a: sent.append(p) or {}
         try:
             asyncio.run(backend.model_caller(QWEN, False)('s', [], []))
         finally:

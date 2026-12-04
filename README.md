@@ -8,10 +8,11 @@ result as a table, and sums up what matters.
 ## Run
 
     uv venv .venv && uv pip install -p .venv -r requirements.txt
-    cp .env.example .env     # fill in Bifrost URL and key
     .venv/bin/python app.py  # http://localhost:8765
 
-Without `.env`, it uses the proxy of the old webaiagent `serve.py` on localhost:45321.
+No `.env` file is read. In the page, enter the Bifrost URL and virtual key in **Admin** (or choose
+OpenAI or Claude API there), and upload the FortiCNAPP API key with **Admin**. Keys are not saved, so enter
+them again after a restart or reload; only the Bifrost URL is remembered by the browser.
 
 ## Parts
 
@@ -24,6 +25,8 @@ Without `.env`, it uses the proxy of the old webaiagent `serve.py` on localhost:
 | `~/claude_cnapp/lql/forensic_tools.py` | Read-only API tools (`fc_*`), shown to the model by category |
 | `wiki.py` | Knowledge wikis: add folders or repositories, search and read their pages |
 | `codesec.py` | Clones a GitHub/GitLab/Bitbucket repo; runs `lacework sca scan` (SAST, SCA, secrets, SBOM) and `lacework iac scan` |
+| `creds.py` | FortiCNAPP API key uploaded from the Admin panel, kept in memory |
+| `providers.py` | Direct OpenAI and Claude API access with a key typed in the page |
 | `tlscheck.py` | Crypto compliance: TLS and post-quantum handshake tests with `openssl s_client` |
 | `frameworks.py` | Compliance frameworks (AWS, Azure, GCP, OCI) and their violations |
 | `backend.py` | Bifrost client and MCP connection |
@@ -44,7 +47,7 @@ marked Unverified. This proves quotes exist, not that conclusions are correct.
 ## Test
 
     .venv/bin/python -m unittest
-    node --test tests/dashboard.test.js
+    node --test tests/*.test.js
 
 ## Qwen4-35B modes
 
@@ -57,6 +60,35 @@ Thinking is kept between tool steps of one question, not in chat history. The ga
 `presence_penalty`, `min_p` and `repetition_penalty`, so the app does not send them. Other models use
 temperature 0.1.
 
+## Admin: FortiCNAPP API key
+
+Press **Admin**, then **Upload key file** and choose the API key `.json` downloaded from the FortiCNAPP console (Settings, API
+keys). No part of the key or the file name is shown. The key is checked with FortiCNAPP, then held in the app's memory only: it is not written to
+disk and is forgotten on restart or **Remove key**. While uploaded it is used for questions, compliance
+reports and CodeSec scans instead of any local configuration. It does not delete existing local files such
+as `~/.lacework.toml` or any `.env` file (CodeSec without an uploaded key still uses the `lacework` CLI's own
+configuration), and the `.json` you downloaded stays where you saved it.
+CodeSec dependency analysis can run code from the scanned repository with this key in its environment:
+scan repositories you trust.
+
+**Clear** next to the chat box empties the window and closes any open panel. The Admin panel closes by
+itself once both the model key and the FortiCNAPP key are accepted.
+
+## Chat history
+
+Completed questions and reports are listed under **History** (the last 20), stored in this browser's
+local storage with their tool results, so they contain tenant data. Keys are never stored. Delete one
+with ×, or use **Clear history**. A chat made with another provider or FortiCNAPP account opens for
+reading only. SBOM downloads are not kept in history.
+
+## Providers
+
+Open **Admin**, pick **Bifrost**, **OpenAI** or **Claude API** and type the API key in the hidden field
+(Bifrost also needs its URL). The key is kept in page memory only, sent to this local server
+with each request, and forgotten on reload. Switching provider starts a new chat. With OpenAI or Claude,
+questions and tool results (tenant data) go to that provider. Claude requests on recent models opt into
+the API's refusal fallback.
+
 ## Crypto compliance
 
 Press **Crypto compliance** and enter a URL or `host:port` (optionally a CA bundle path). It reports the
@@ -65,8 +97,8 @@ Needs OpenSSL 3.5 or newer (`OPENSSL=/path` to choose one). In chat, the agent f
 `skills/tls-key-family-test.md` and can only test hosts you named. ML-DSA and SLH-DSA certificates are
 not tested.
 
-The start screen also has **Cloud Framework Compliance** buttons that fetch the AWS, Azure, GCP or OCI
-framework report directly.
+Type **help** or "what can you do?" in the chat for one example per feature (answered by the page,
+without using the model).
 
 ## Knowledge wikis
 
@@ -92,3 +124,5 @@ For a self-hosted GitLab, set `CODESEC_HOSTS=gitlab.example.com`.
 
 MIT, see [LICENSE](LICENSE). The license covers this code only. FortiCNAPP, FortiCNAPP CLI and Fortinet are products and
 trademarks of Fortinet, Inc.; this project is not an official Fortinet product.
+
+The Fortinet logo (`fortinet-white.svg`) is a trademark of Fortinet, Inc. and is not covered by the MIT license.

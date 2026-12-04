@@ -1,9 +1,11 @@
-"""Run the same questions through several gateway models. Usage: python model_test.py MODEL [MODEL...]"""
+"""Run the same questions through several gateway models. Usage: BIFROST_BASE_URL=... BIFROST_VIRTUAL_KEY=... LW_KEY_FILE=key.json python model_test.py MODEL..."""
 import asyncio
+import os
 import sys
 import time
 
 import backend
+import creds
 from agent import load_skills, run_agent
 
 QUESTIONS = [
@@ -16,6 +18,8 @@ QUESTIONS = [
 
 
 async def main(models):
+    with open(os.environ['LW_KEY_FILE']) as f:
+        creds.upload(f.read())
     lines = []
     async with backend.mcp_session() as (tools, call_tool):
         for model in models:
@@ -23,7 +27,8 @@ async def main(models):
                 start, steps, outcome = time.time(), [], ''
                 try:
                     async for e in run_agent([{'role': 'user', 'content': q}], tools,
-                                             backend.model_caller(model), call_tool, skills=load_skills()):
+                                             backend.model_caller(model, base=os.environ['BIFROST_BASE_URL'],
+                                                                  key=os.environ.get('BIFROST_VIRTUAL_KEY', '')), call_tool, skills=load_skills()):
                         if e['type'] == 'tool_result':
                             steps.append(e['tool'] + (' ✗' if e['is_error'] else ''))
                         elif e['type'] in ('final', 'error'):

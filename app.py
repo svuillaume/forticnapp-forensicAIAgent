@@ -2,6 +2,7 @@
 import asyncio
 import json
 import os
+import re
 
 import uvicorn
 from starlette.applications import Starlette
@@ -12,6 +13,8 @@ from starlette.routing import Route
 
 import backend
 import codesec
+import creds
+import providers
 import tlscheck
 import wiki
 from agent import load_skills, run_agent
@@ -47,11 +50,60 @@ async def config(request):
     return JSONResponse({'model': backend.MODEL})
 
 
-async def models(request):
+def provider_choice(data):
+    """(provider, key, gateway URL) of a request, or None if unusable."""
+    provider, key = data.get('provider') or 'bifrost', data.get('api_key') or ''
+    if provider not in providers.NAMES or not isinstance(key, str) or not (key == '' or key.isascii() and key.isprintable()):
+        return None
+    if provider != 'bifrost':
+        return (provider, key, '') if key else None
+    url = data.get('base_url')
+    if not isinstance(url, str) or not re.fullmatch(r'https?://[^\s/@?#]+(/[^\s@?#]*)?', url.strip()):
+        return None
+    return provider, key, url.strip().rstrip('/')
+
+
+NO_PROVIDER = 'Enter the Bifrost URL (and key), or choose another provider and enter its API key.'
+
+
+async def provider_models(request):
+    data = await body(request)
+    choice = data is not None and provider_choice(data)
+    if not choice:
+        return JSONResponse({'error': NO_PROVIDER}, status_code=400)
+    provider, key, url = choice
     try:
-        return JSONResponse({'models': await asyncio.to_thread(backend.list_models)})
+        if provider == 'bifrost':
+            found = await asyncio.to_thread(backend.list_models, url, key)
+        else:
+            found = await asyncio.to_thread(providers.list_models, provider, key)
     except RuntimeError as e:
         return JSONResponse({'error': str(e)}, status_code=502)
+    return JSONResponse({'models': found, 'default': providers.DEFAULT_MODEL.get(provider) or backend.MODEL})
+
+
+async def admin_status(request):
+    return JSONResponse(creds.status())
+
+
+async def admin_upload(request):
+    data = await body(request) or {}
+    text, account = data.get('file'), data.get('account') or ''
+    if not isinstance(text, str) or not isinstance(account, str) or len(text) > 10_000:
+        return JSONResponse({'error': 'Choose the API key .json file.'}, status_code=400)
+    try:
+        return JSONResponse(await asyncio.to_thread(creds.upload, text, account))
+    except ValueError as e:
+        return JSONResponse({'error': str(e)}, status_code=400)
+    except RuntimeError as e:
+        return JSONResponse({'error': str(e)}, status_code=502)
+
+
+async def admin_remove(request):
+    if await body(request) is None:
+        return JSONResponse({'error': 'Expected JSON'}, status_code=400)
+    creds.clear()
+    return JSONResponse(creds.status())
 
 
 async def framework_list(request):
@@ -144,6 +196,10 @@ async def ask(request):
     data = await body(request)
     if not data or not data.get('messages'):
         return JSONResponse({'error': 'Expected JSON {messages}'}, status_code=400)
+    choice = provider_choice(data)
+    if not choice:
+        return JSONResponse({'error': NO_PROVIDER}, status_code=400)
+    provider, key, url = choice
 
     async def stream():
         queue = asyncio.Queue()
@@ -153,10 +209,11 @@ async def ask(request):
             try:
                 async with backend.mcp_session() as (tools, call_tool):
                     model, thinking = data.get('model') or backend.MODEL, data.get('thinking') is not False
-                    call_model = backend.model_caller(model, thinking)
+                    call_model = backend.model_caller(model, thinking, provider, key, url)
                     async for event in run_agent(data['messages'], tools, call_model, call_tool,
                                                  skills=load_skills(), evidence=data.get('ledger'),
-                                                 keep_thinking=thinking and backend.is_qwen4(model)):
+                                                 keep_thinking=provider == 'anthropic' or (
+                                                     provider == 'bifrost' and thinking and backend.is_qwen4(model))):
                         await queue.put(event)
             except Exception as e:
                 while getattr(e, 'exceptions', None):  # unwrap task-group errors
@@ -185,10 +242,12 @@ async def save(request):
 
 
 app = Starlette(
-    routes=[Route('/', index), Route('/config', config), Route('/dashboard.js', asset), Route('/dashboard.css', asset), Route('/models', models), Route('/frameworks', framework_list),
+    routes=[Route('/', index), Route('/config', config), Route('/dashboard.js', asset), Route('/dashboard.css', asset), Route('/history.js', asset), Route('/fortinet-white.svg', asset), Route('/models', provider_models, methods=['POST']), Route('/frameworks', framework_list),
             Route('/compliance', compliance, methods=['POST']),
             Route('/codesec', codesec_scan, methods=['POST']),
             Route('/crypto', crypto, methods=['POST']),
+            Route('/admin/credentials', admin_status), Route('/admin/credentials', admin_upload, methods=['POST']),
+            Route('/admin/credentials/remove', admin_remove, methods=['POST']),
             Route('/wiki', wiki_list), Route('/wiki', wiki_add, methods=['POST']), Route('/wiki/remove', wiki_remove, methods=['POST']),
             Route('/wiki/browse', wiki_browse, methods=['POST']),
             Route('/ask', ask, methods=['POST']), Route('/save', save, methods=['POST'])],

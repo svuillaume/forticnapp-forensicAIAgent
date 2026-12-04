@@ -159,6 +159,10 @@
     return `CodeSec scan running (${time}). It usually takes a few minutes; large projects take longer. Keep this page open.`;
   }
 
+  // A question that only asks what the agent can do; it is answered by the page, without the model.
+  const HELP = /^\s*(?:(?:please\s+)?help(?:\s+me)?(?:\s+please)?|\/help|\?|menu|(?:can|could|will) (?:you|u) help(?:\s+me)?(?:\s+please)?|options|features|capabilities|what (?:can|do) (?:you|u) (?:do|help(?: me)?(?: with)?)|how can you help(?: me)?|what are (?:your|the) (?:features|capabilities|options)|what can i (?:do|ask)(?: here)?|show (?:me )?(?:the )?(?:help|menu|features|options|examples))\s*[?.!]*\s*$/i;
+  const wantsHelp = text => HELP.test(text);
+
   const TABLE_RULE = /^\s*\|[\s:|-]+\|\s*$/;
 
   // A small markdown reader for answers. It returns data; text only ever reaches the page as text.
@@ -333,5 +337,5 @@
     return root;
   }
 
-  Object.assign(exports, { datasets, distributions, metadata, alerts, filterRows, formatLql, usedLql, segments, answer, frameworkMenu, scanProgress, blocks, inline, toolLabel, stepSummary, markdown, lqlBlock, answerTokens, chatTokens, widget });
+  Object.assign(exports, { datasets, distributions, metadata, alerts, filterRows, formatLql, usedLql, segments, answer, frameworkMenu, scanProgress, blocks, inline, toolLabel, stepSummary, markdown, lqlBlock, answerTokens, chatTokens, wantsHelp, widget });
 })(typeof module !== 'undefined' ? module.exports : (window.Dash = {}));

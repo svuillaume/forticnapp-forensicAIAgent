@@ -169,3 +169,11 @@ test('token counts read plainly', () => {
   assert.strictEqual(D.chatTokens({ input: 20000, output: 1000, context: 9500 }), 'This chat: 21,000 tokens (20,000 in, 1,000 out). Last prompt 9,500.');
   assert.strictEqual(D.chatTokens({ input: 0, output: 0, context: 0 }), 'This chat: 0 tokens');
 });
+
+test('help requests are recognised, real questions are not', () => {
+  const { wantsHelp } = require('../dashboard.js');
+  for (const ask of ['help', 'Help me', '/help', '?', 'What can you do?', 'what can u do', 'How can you help me?',
+    'what are your features', 'show me examples', 'can you help me?', 'Could you help', 'can u help me please', 'What can I ask here?', 'menu']) assert.ok(wantsHelp(ask), ask);
+  for (const ask of ['help me investigate the last alert', 'can you help me fix this bucket?', 'What can you do about CVE-2026-1?', 'Show the top alerts',
+    'what can i do to fix this bucket', 'show options for remediation']) assert.ok(!wantsHelp(ask), ask);
+});

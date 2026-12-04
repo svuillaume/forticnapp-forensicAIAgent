@@ -4,6 +4,8 @@ import sys
 import urllib.error
 from datetime import datetime, timezone, timedelta
 
+import creds
+
 DATASETS = {'AWS': 'AwsCompliance', 'AZURE': 'AzureCompliance', 'GCP': 'GcpCompliance', 'OCI': 'OciCompliance'}
 SEVERITY = {'Critical': 0, 'High': 1, 'Medium': 2, 'Low': 3, 'Info': 4}
 DAYS = 7  # the longest span the search API accepts
@@ -77,6 +79,8 @@ def report(chosen, results):
 # ── FortiCNAPP calls (reuse the lql server's authenticated client) ───────────
 
 def _client(lql_dir):
+    if not creds.uploaded():
+        raise ValueError(creds.NEEDED)
     if lql_dir not in sys.path:
         sys.path.append(lql_dir)
     import mcp_server

@@ -9,28 +9,20 @@ from contextlib import asynccontextmanager
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+import creds
 import frameworks
+import providers
 import tlscheck
 import wiki
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def load_env():
-    path = os.path.join(HERE, '.env')
-    if os.path.exists(path):
-        with open(path) as f:
-            for line in f:
-                if '=' in line and not line.lstrip().startswith('#'):
-                    k, _, v = line.partition('=')
-                    os.environ.setdefault(k.strip(), v.strip().strip('"'))
-
-
-load_env()
-BASE_URL = os.environ.get('BIFROST_BASE_URL', 'http://localhost:45321/proxy').rstrip('/')
-API_KEY  = os.environ.get('BIFROST_VIRTUAL_KEY', '')
-MODEL    = os.environ.get('MODEL', 'qwen4-35b-a3b-local')
+MODEL    = 'qwen4-35b-a3b-local'
 LQL_DIR  = os.path.expanduser(os.environ.get('LQL_MCP_DIR', '~/claude_cnapp/lql'))
+# FortiCNAPP tools that only read local files, so they work without an API key.
+OFFLINE_TOOLS = {'lql_guide', 'list_queries', 'read_report', 'save_lql'}
+
 
 def model_urls(base):
     if base.endswith('/anthropic'):  # Bifrost's root route lists every provider, this one only its own
@@ -51,12 +43,12 @@ def dedupe(models):
     return sorted(m for m in models if '/' not in m or m.split('/', 1)[1] not in models)
 
 
-def list_models():
+def list_models(base, key=''):
     """Every model any of the routes reports, merged."""
     found, error = set(), None
-    for url in model_urls(BASE_URL):
+    for url in model_urls(base):
         req = urllib.request.Request(url, headers={
-            'x-api-key': API_KEY, 'x-bf-vk': API_KEY, 'anthropic-version': '2023-06-01'})
+            'x-api-key': key, 'x-bf-vk': key, 'anthropic-version': '2023-06-01'})
         try:
             with urllib.request.urlopen(req, timeout=20) as resp:
                 found.update(parse_models(json.loads(resp.read())))
@@ -105,10 +97,10 @@ def _framework_tool(name, args):
                      if not cloud or f['cloud'] == cloud)
 
 
-def _post(payload):
+def _post(payload, base, key=''):
     req = urllib.request.Request(
-        BASE_URL + '/v1/messages', data=json.dumps(payload).encode(), method='POST',
-        headers={'Content-Type': 'application/json', 'x-api-key': API_KEY, 'anthropic-version': '2023-06-01'})
+        base + '/v1/messages', data=json.dumps(payload).encode(), method='POST',
+        headers={'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01'})
     for attempt in (1, 2):
         try:
             with urllib.request.urlopen(req, timeout=240) as resp:
@@ -119,7 +111,7 @@ def _post(payload):
                 raise RuntimeError(f'Bifrost {e.code}: {detail}') from e
         except urllib.error.URLError as e:
             if attempt == 2:
-                raise RuntimeError(f'Cannot reach {BASE_URL}: {e.reason}') from e
+                raise RuntimeError(f'Cannot reach {base}: {e.reason}') from e
 
 
 # Qwen4-35B: the model card's sampling settings for its two modes. The gateway ignores
@@ -140,20 +132,25 @@ def settings(model, thinking=True):
     return dict(QWEN4_MODES[bool(thinking)]) if is_qwen4(model) else {'temperature': 0.1, 'max_tokens': 6000}
 
 
-def model_caller(model, thinking=True):
+def model_caller(model, thinking=True, provider='bifrost', key='', base=''):
     async def call(system, messages, tools):
+        if provider != 'bifrost':
+            direct = providers.claude if provider == 'anthropic' else providers.openai
+            return await asyncio.to_thread(direct, key, model, system, messages, tools)
         payload = {'model': model, **settings(model, thinking), 'system': system, 'messages': messages}
         if tools:
             payload['tools'] = tools
-        return await asyncio.to_thread(_post, payload)
+        return await asyncio.to_thread(_post, payload, base, key)
     return call
 
 
 @asynccontextmanager
 async def mcp_session():
-    """Yield (tools, call_tool) for the LQL MCP server, which reads its own .env credentials."""
+    """Yield (tools, call_tool) for the LQL MCP server. It uses the uploaded FortiCNAPP key if there is
+    one; its own configuration files are not used."""
     import sys
-    params = StdioServerParameters(command=sys.executable, args=[os.path.join(LQL_DIR, 'mcp_server.py')], cwd=LQL_DIR)
+    params = StdioServerParameters(command=sys.executable, args=[os.path.join(LQL_DIR, 'mcp_server.py')], cwd=LQL_DIR,
+                                   env=creds.mcp_env())
     with open(os.devnull, 'w') as quiet:
         async with stdio_client(params, errlog=quiet) as (read, write):
             async with ClientSession(read, write) as session:
@@ -173,6 +170,8 @@ async def mcp_session():
                         return (await asyncio.to_thread(tlscheck.scan, str(args.get('target', ''))))['report']
                     if name in ('wiki_search', 'wiki_read'):
                         return await asyncio.to_thread(wiki.call, name, args)
+                    if name not in OFFLINE_TOOLS and not creds.uploaded():
+                        return 'Error: ' + creds.NEEDED
                     if name in ('list_frameworks', 'framework_findings'):
                         return await asyncio.to_thread(_framework_tool, name, args)
                     result = await session.call_tool(name, args)

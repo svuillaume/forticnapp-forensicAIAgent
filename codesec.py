@@ -7,6 +7,8 @@ import subprocess
 import tempfile
 from urllib.parse import urlsplit
 
+import creds
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHECKOV_BIN = os.path.join(HERE, '.venv-checkov', 'bin')
 # Provider -> user name that goes with an access token.
@@ -54,7 +56,7 @@ def parse_repo_url(url):
 
 def clean_env():
     """The environment for git and the scanners, without this app's own gateway key."""
-    drop = {'BIFROST_VIRTUAL_KEY', 'GIT_ASKPASS', 'SSH_ASKPASS'}
+    drop = {'BIFROST_VIRTUAL_KEY', 'GIT_ASKPASS', 'SSH_ASKPASS', *creds.VARS}
     return {k: v for k, v in os.environ.items() if k not in drop}
 
 
@@ -111,7 +113,7 @@ def run_sca(repo, out):
     """Return (results, cyclonedx_text, spdx_text)."""
     cmd = ['lacework', 'sca', 'scan', repo, '--deployment=offprem', '--noninteractive', '--save-results=false',
            '--secret=true', '-f', 'lw-json,cdx-json,spdx-json', '-o', out]
-    done = subprocess.run(cmd, capture_output=True, text=True, timeout=SCAN_TIMEOUT, env=clean_env(), cwd=out)
+    done = subprocess.run(cmd, capture_output=True, text=True, timeout=SCAN_TIMEOUT, env={**clean_env(), **creds.scanner_env()}, cwd=out)
     try:
         results = _load(os.path.join(out, 'output-lw.json'))
         with open(os.path.join(out, 'output-cdx.json')) as c, open(os.path.join(out, 'output-spdx.json')) as s:
@@ -122,7 +124,7 @@ def run_sca(repo, out):
 
 def run_iac(repo, out):
     """Return (results or None, note)."""
-    env = clean_env()
+    env = {**clean_env(), **creds.scanner_env()}
     env['PATH'] = CHECKOV_BIN + os.pathsep + env.get('PATH', '')
     if not shutil.which('checkov', path=env['PATH']):
         return None, 'IaC not checked: checkov is not installed (see README).'

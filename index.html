@@ -3,36 +3,63 @@
 <title>FortiCNAPP AI Agent</title>
 <link rel="stylesheet" href="/dashboard.css">
 <style>
-:root{--bg:#f3f5f8;--surface:#fff;--ink:#18212f;--dim:#5d6b7e;--line:#dce2ea;--soft:#e9edf3;--accent:#c8201c;--link:#1f55c4}
-@media(prefers-color-scheme:dark){:root{--bg:#10141b;--surface:#181e27;--ink:#e7ebf1;--dim:#9ba7b8;--line:#2a3340;--soft:#222a36;--accent:#e0433b;--link:#8db0ff}}
+:root{--bg:#fff;--surface:#fff;--side:#fbfbfb;--bar:#1c1c1c;--ink:#212529;--dim:#5c636b;--line:#e6e6e6;--soft:#f4f5f6;--accent:#da291c;--link:#2f6f9f;--navy:#1f4e79;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100vh;height:100dvh}
+body{margin:0;font:15px/1.65 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100vh;height:100dvh}
 button,input,select,textarea{font:inherit;color:inherit}
 button,select{cursor:pointer}button:disabled,select:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:2px solid var(--link);outline-offset:2px}
-button,select,input{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:6px 12px;font-size:13.5px;min-width:0}
-button:hover:not(:disabled),select:hover:not(:disabled){border-color:var(--dim)}
+button,select,input{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:6px 12px;font-size:13.5px;min-width:0}
+button:hover:not(:disabled),select:hover:not(:disabled){border-color:#aeb5bd}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
-.brand{margin-right:auto;font-weight:650;display:flex;align-items:center;gap:9px}
-.brand i{width:10px;height:22px;border-radius:3px;background:var(--accent)}
-header select{max-width:230px}.group{display:flex;gap:4px}
-.panel-bar{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 18px}
+button.primary:hover:not(:disabled){background:#b92216;border-color:#b92216}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:68px;padding:10px 22px;color:#fff;background:linear-gradient(115deg,transparent 52%,rgba(255,255,255,.07) 52% 63%,transparent 63%),linear-gradient(65deg,transparent 70%,rgba(255,255,255,.05) 70% 82%,transparent 82%),var(--bar)}
+.brand{margin-right:auto;font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.01em;display:flex;align-items:center;gap:12px}
+.brand img{height:19px;width:auto}.brand span{border-left:1px solid #4a4f57;padding-left:14px;font-size:16px;line-height:1.4}
+#admin{max-height:60vh;overflow:auto}#admin h3{font-size:14px;margin:0 0 6px}#admin h3~h3{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#modelfields{display:flex;flex-wrap:wrap;gap:8px}#modelfields .row{display:flex;gap:6px}#baseurl{flex:1;min-width:280px}#apikey{width:220px}#model{max-width:260px}
+#chats{list-style:none;margin:0;padding:0 0 0 20px;max-height:26vh;overflow:auto;flex:none}#chats li{display:flex;gap:2px;align-items:center}#chats li button{font-size:13.5px}#chats li .open{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#chats li .drop{flex:none;color:var(--dim)}#chats li.current .open{font-weight:700}#chats .none{font-size:13px;color:var(--dim)}
+.shell{flex:1;display:flex;min-height:0}
+nav{width:300px;flex:none;display:flex;flex-direction:column;padding:18px 12px;background:var(--side);border-right:1px solid var(--line);overflow:auto}
+nav .title{font-size:20px;color:var(--link);margin:0 0 12px}
+nav h2{font-size:14.5px;font-weight:700;margin:12px 0 2px;padding-left:2px}
+.node{display:flex;align-items:center;gap:6px;padding-left:20px}
+.node::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink)}
+.node:has([aria-expanded=true])::before{background:var(--navy);border-color:var(--navy)}
+nav button,nav select{flex:1;text-align:left;border:0;background:none;padding:5px 6px;font-size:14.5px}
+nav button:hover:not(:disabled),nav select:hover:not(:disabled){color:var(--link)}
+nav button[aria-expanded=true]{font-weight:700}
+.rail{width:240px;flex:none;border-left:1px solid var(--line);padding:22px 16px;overflow:auto}
+.rail h2{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:0 0 14px}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{position:relative;padding:0 0 12px 26px}
+.rail li::before{content:"";position:absolute;left:3px;top:5px;width:9px;height:9px;border-radius:50%;border:1.5px solid #c9ced4;background:#fff;z-index:1}
+.rail li:not(:last-child)::after{content:"";position:absolute;left:8px;top:15px;bottom:-4px;width:1.5px;background:#dde1e5}
+.rail li:last-child::before{background:var(--navy);border-color:var(--navy);box-shadow:0 0 0 4px #dbe6f0}
+.rail button{border:0;background:none;padding:0;text-align:left;font-size:13px;font-weight:600;line-height:1.4;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.rail li:last-child button{color:var(--ink)}
+@media(max-width:1180px){.rail{display:none}}
+.content{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.panel-bar{background:var(--side);border-bottom:1px solid var(--line);padding:14px 28px}
 #kbform{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}#kbsource{flex:1;min-width:280px}#kbauth{display:flex;gap:8px;flex-wrap:wrap}#kbnote{font-size:12.5px}
 #kblist{list-style:none;padding:0;margin:6px 0 0;max-height:30vh;overflow:auto}#kblist li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:6px 0;font-size:13.5px}#kblist li span{flex:1;overflow-wrap:anywhere}
-#kbbrowse{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}.crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}.crumbs span{flex:1;overflow-wrap:anywhere}
+#kbbrowse{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;background:#fff}.crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}.crumbs span{flex:1;overflow-wrap:anywhere}
 .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px;max-height:32vh;overflow:auto;margin-top:8px}.folders button{text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-color:transparent;background:var(--soft)}
+#adminform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}#adminaccount{flex:1;min-width:280px}#adminform label{font-size:13.5px;font-weight:600}#adminnote{font-size:12.5px}
 #fw{max-height:45vh;overflow:auto}#fw label{display:block;font-size:13px}
-#cs{display:flex;flex-wrap:wrap;gap:8px}#csurl{flex:1;min-width:260px}#tls{display:flex;flex-wrap:wrap;gap:8px}#tls[hidden]{display:none}#tlstarget{flex:1;min-width:260px}#tlsca{min-width:240px}#tlsnote{flex-basis:100%;font-size:12.5px}#csauth{display:flex;gap:8px;flex-wrap:wrap}#csnote{flex-basis:100%;font-size:12.5px}
-#log{flex:1;overflow:auto;padding:20px 18px 8px;scroll-behavior:smooth}
-#log>*{width:100%;max-width:1040px;margin-left:auto;margin-right:auto}
-.welcome{padding-top:6vh}.welcome h1{font-size:26px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}.welcome>p{margin:0 0 26px;color:var(--dim);max-width:62ch}
-.starters{display:grid;gap:0 28px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
-.starters h2{font-size:14px;margin:0 0 4px}.starters section{margin-bottom:20px}
-.starters button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:9px 4px;color:var(--dim)}
-.starters button:hover{color:var(--ink);background:var(--soft)}
-.user{display:flex;justify-content:flex-end;margin-top:22px;margin-bottom:12px}
-.user span{background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:16px 16px 4px 16px;max-width:min(80%,70ch);white-space:pre-wrap;overflow-wrap:anywhere}
+#cs,#tls{display:flex;flex-wrap:wrap;gap:8px}#csurl,#tlstarget{flex:1;min-width:260px}#tlsca{min-width:240px}#csauth{display:flex;gap:8px;flex-wrap:wrap}#csnote,#tlsnote{flex-basis:100%;font-size:12.5px}
+#log{flex:1;overflow:auto;padding:24px 28px 8px;scroll-behavior:smooth}
+#log>*{width:100%;max-width:920px;margin-left:auto;margin-right:auto}
+.welcome{padding-top:0}.welcome h1{font-size:32px;font-weight:400;line-height:1.2;margin:0 0 18px}
+.welcome>p{margin:0 0 26px;max-width:76ch}
+.starters{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.starters h2,.starters button{border:0;border-top:1px solid var(--line);margin:0;padding:9px 16px}
+.starters h2:first-child,.starters h2:first-child+button{border-top:0}
+.starters h2{font-size:14px;background:var(--side)}
+.starters button{text-align:left;border-radius:0;background:none;color:var(--link)}
+.starters button:hover:not(:disabled){background:var(--soft);text-decoration:underline}
+.user{display:flex;justify-content:flex-end;margin-top:22px;margin-bottom:14px}
+.user span{background:var(--soft);border:1px solid var(--line);padding:10px 16px;border-radius:18px 18px 4px 18px;max-width:min(80%,70ch);white-space:pre-wrap;overflow-wrap:anywhere}
 /* The investigation trail: each tool run is a node on one line, labelled with its evidence ID. */
 #log>details.step{position:relative;margin-top:0;margin-bottom:0;padding:3px 0 3px 26px;border:0;background:none}
 .step::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--line)}
@@ -43,34 +70,68 @@ header select{max-width:230px}.group{display:flex;gap:4px}
 .step>summary::-webkit-details-marker{display:none}.step>summary:hover{background:var(--soft)}
 .eid{font:600 11.5px ui-monospace,monospace;color:var(--link)}.step .meta{color:var(--dim);font-size:12.5px}.step.failed .meta{color:var(--accent)}
 .step .args{font:12px/1.5 ui-monospace,monospace;color:var(--dim);overflow-wrap:anywhere;margin:4px 6px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 20px 12px;margin-top:12px;margin-bottom:14px}
-.card.note{padding:12px 20px}.card.err{border-color:var(--accent);color:var(--accent);padding:12px 20px}
-.md p{white-space:pre-line;margin:10px 0;max-width:82ch;overflow-wrap:anywhere}.md h3{font-size:16.5px;margin:18px 0 6px}.md h4{font-size:15px;margin:14px 0 4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 22px 14px;margin-top:12px;margin-bottom:14px;box-shadow:0 2px 10px rgba(29,33,39,.05)}
+.card.note{padding:12px 20px;background:var(--side);box-shadow:none}.card.err{border-color:var(--accent);color:var(--accent);padding:12px 20px}
+.md p{white-space:pre-line;margin:10px 0;max-width:82ch;overflow-wrap:anywhere}.md h3{font-size:21px;font-weight:400;margin:22px 0 8px}.md h4{font-size:15px;margin:14px 0 4px}
 .md ul,.md ol{margin:8px 0;padding-left:22px;max-width:82ch}.md li{margin:3px 0}.md hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 code{font:.88em ui-monospace,monospace;background:var(--soft);border-radius:4px;padding:1px 5px}
 pre{white-space:pre-wrap;font:12.5px/1.55 ui-monospace,monospace;margin:8px 0;overflow-wrap:anywhere}
-.md pre{background:var(--soft);border-radius:10px;padding:12px 14px}
+.md pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
 .wide,.out{overflow:auto}.out{max-height:380px;margin-top:6px}
-table{border-collapse:collapse;font-size:13px;margin:8px 0}td,th{border-bottom:1px solid var(--line);padding:6px 12px 6px 0;text-align:left;vertical-align:top}th{font-weight:600}
+table{border-collapse:collapse;font-size:13px;margin:8px 0}td,th{border-bottom:1px solid var(--line);padding:7px 14px 7px 0;text-align:left;vertical-align:top}th{font-weight:600}
 details:not(.step){margin:6px 0}summary{cursor:pointer;color:var(--dim);font-size:13px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 button.small{font-size:12.5px;padding:3px 11px;margin:6px 6px 0 0}.actions button.small{margin:0}
 .ledger{font-size:12.5px;color:var(--dim);border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.err{color:var(--accent)}.dim{color:var(--dim)}
 a.cite{color:var(--link);cursor:pointer;text-decoration:underline}mark{background:var(--accent);color:#fff;border-radius:3px;padding:0 4px}
 .waiting{color:var(--dim);font-size:13.5px;padding:4px 0 10px 26px}
-footer{padding:6px 18px 14px}
-#form{max-width:1040px;margin:0 auto;display:flex;gap:10px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 16px}
-#form:focus-within{border-color:var(--dim)}
-#q{flex:1;border:0;background:none;resize:none;max-height:180px;padding:7px 0;line-height:1.5;outline:0}
-#form button{padding:8px 20px}
-.tokens{max-width:1040px;margin:4px auto 0;color:var(--dim);font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
-.hint{max-width:1040px;margin:6px auto 0;color:var(--dim);font-size:12px;text-align:center}
-@media(max-width:640px){.brand{flex-basis:100%}header select{max-width:46vw}.hint{display:none}}
+footer{padding:6px 28px 12px}
+#form{max-width:920px;margin:0 auto;display:flex;gap:10px;align-items:flex-end;background:var(--surface);border:1px solid #cfd4da;border-radius:26px;padding:7px 7px 7px 20px;box-shadow:0 6px 22px rgba(29,33,39,.09)}
+#form:focus-within{border-color:var(--accent)}
+#q{flex:1;border:0;background:none;resize:none;max-height:180px;padding:8px 0;line-height:1.5;outline:0}
+#form button{padding:9px 22px;border-radius:20px}
+.tokens{max-width:920px;margin:2px auto 0;color:var(--dim);font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+.hint{max-width:920px;margin:8px auto 0;color:var(--dim);font-size:12px;text-align:center}
+@media(max-width:760px){.brand{flex-wrap:wrap}.brand img{height:15px}header{min-height:0}nav .title{display:none}.hint{display:none}
+.shell{flex-direction:column}nav{width:auto;flex-direction:row;flex-wrap:wrap;padding:6px 10px;border-right:0;border-bottom:1px solid var(--line)}nav h2{display:none}.node{padding-left:6px}nav{max-height:38vh}#chats{width:100%;padding-left:6px;max-height:12vh}
+#log,footer,.panel-bar{padding-left:14px;padding-right:14px}.starters{grid-template-columns:1fr}.starters h2+button{border-top:0}}
 </style></head><body>
-<header><span class="brand"><i></i>FortiCNAPP AI Agent</span>
-<span class="group"><select id="model" aria-label="Model" title="Bifrost model"></select><button id="refresh" type="button" title="Fetch all models from Bifrost">⟳</button><select id="mode" aria-label="Reasoning mode" title="Qwen4-35B mode: Thinking reasons before answering; Non-thinking answers directly" hidden><option value="thinking">Thinking</option><option value="fast">Non-thinking</option></select></span>
-<span class="group"><select id="framework" aria-label="Compliance report" title="Pick a framework to fetch its compliance report"><option value="">Loading frameworks…</option></select><button id="fwbtn" type="button" title="Pick several frameworks">Select several</button></span>
-<button id="csbtn" type="button">CodeSec</button><button id="tlsbtn" type="button" title="TLS and post-quantum test of an endpoint">Crypto compliance</button><button id="kbbtn" type="button" title="Add a wiki the agent can read">Knowledge</button><button id="new" type="button">New chat</button></header>
+<header><span class="brand"><img src="/fortinet-white.svg" alt="Fortinet"><span>FortiCNAPP AI Agent</span></span>
+</header>
+<div class="shell">
+<nav aria-label="Features">
+<p class="title">Agent Guide</p>
+<div class="node"><button id="new" type="button">New chat</button></div>
+<h2>History</h2>
+<ul id="chats" title="Saved in this browser, including tool results"></ul>
+<div class="node"><button id="clearchats" type="button">Clear history</button></div>
+<h2>Cloud compliance</h2>
+<div class="node"><select id="framework" aria-label="Compliance report" title="Pick a framework to fetch its compliance report"><option value="">Loading frameworks…</option></select></div>
+<div class="node"><button id="fwbtn" type="button" title="Pick several frameworks" aria-controls="fw">Select several</button></div>
+<h2>Tools</h2>
+<div class="node"><button id="csbtn" type="button" aria-controls="cs">CodeSec</button></div>
+<div class="node"><button id="tlsbtn" type="button" aria-controls="tls" title="TLS and post-quantum test of an endpoint">Crypto compliance</button></div>
+<div class="node"><button id="kbbtn" type="button" aria-controls="kb" title="Add a wiki the agent can read">Knowledge</button></div>
+<h2>Settings</h2>
+<div class="node"><button id="adminbtn" type="button" aria-controls="admin">Admin</button></div>
+</nav>
+<div class="content">
+<div id="admin" class="panel-bar" hidden>
+<h3>Model</h3>
+<div id="modelfields"><select id="provider" aria-label="Provider" title="Where the model runs"><option value="bifrost">Bifrost</option><option value="openai">OpenAI</option><option value="anthropic">Claude API</option></select>
+<input id="baseurl" type="url" aria-label="Bifrost URL" placeholder="Bifrost URL (https://…/anthropic)" spellcheck="false">
+<input id="apikey" type="password" aria-label="API key" autocomplete="new-password" spellcheck="false">
+<div class="row"><select id="model" aria-label="Model" title="Model"></select><button id="refresh" type="button" title="Fetch all models">⟳</button></div>
+<select id="mode" aria-label="Reasoning mode" title="Qwen4-35B mode: Thinking reasons before answering; Non-thinking answers directly" hidden><option value="thinking">Thinking</option><option value="fast">Non-thinking</option></select></div>
+<h3>FortiCNAPP API key</h3>
+<form id="adminform" autocomplete="off">
+<input id="adminfile" type="file" accept=".json,application/json" aria-label="FortiCNAPP API key file" hidden>
+<input id="adminaccount" placeholder="Account, if not in the file (mycompany.lacework.net)" aria-label="FortiCNAPP account">
+<button id="adminupload" type="button" class="primary">Upload key file (.json)…</button>
+<button id="adminremove" type="button" hidden>Remove key</button>
+</form>
+<div id="adminnote" class="dim" role="status"></div>
+</div>
 <div id="fw" class="panel-bar" hidden></div>
 <form id="cs" class="panel-bar" hidden autocomplete="off">
 <input id="csurl" type="url" required placeholder="https://github.com/org/project (GitHub, GitLab or Bitbucket)" aria-label="Repository link">
@@ -98,10 +159,14 @@ footer{padding:6px 18px 14px}
 <ul id="kblist"></ul>
 </div>
 <main id="log" aria-live="polite"></main>
-<footer><form id="form"><textarea id="q" rows="1" placeholder="Ask about your cloud security" aria-label="Question"></textarea><button id="stop" type="button" hidden>Stop</button><button id="send" class="primary">Ask</button></form>
+<footer><form id="form"><textarea id="q" rows="1" placeholder="Ask about your cloud security, or type help" aria-label="Question"></textarea><button id="clear" type="button" title="Clear this window. Saved chats stay in History.">Clear</button><button id="stop" type="button" hidden>Stop</button><button id="send" class="primary">Ask</button></form>
 <div class="hint">Enter sends, Shift+Enter adds a line. Answers come from read-only tools; check important findings in FortiCNAPP.</div>
 <div id="tokens" class="tokens" role="status" title="Model tokens used since New chat. Compliance reports and CodeSec scans use none until you ask about them.">This chat: 0 tokens</div></footer>
+</div>
+<aside class="rail" aria-label="On this page"><h2>On this page</h2><ol id="toc"></ol></aside>
+</div>
 <script src="/dashboard.js"></script>
+<script src="/history.js"></script>
 <script>
 const $=id=>document.getElementById(id), log=$('log'); let history=[], ledger=[];
 const NO_TOKENS={input:0,output:0,context:0};let tokens=NO_TOKENS;
@@ -109,17 +174,49 @@ function showTokens(){$('tokens').textContent=Dash.chatTokens(tokens)}
 // The two modes exist for Qwen4-35B only.
 function showMode(model){$('mode').hidden=!/qwen4-35b/i.test(model)}
 $('mode').value=localStorage.mode||'thinking';$('mode').onchange=()=>localStorage.mode=$('mode').value;
-function options(list,selected){$('model').replaceChildren(...[...new Set([selected,...list])].map(m=>new Option(m,m,false,m===selected)));showMode(selected)}
+function options(list,selected){$('model').replaceChildren(...[...new Set([selected,...list])].filter(Boolean).map(m=>new Option(m,m,false,m===selected)));showMode(selected||'')}
+// Keys live only in this page's memory: reloading forgets them.
+const keys={};
+let modelsReady=false; // the chosen provider has answered with its models
+const modelSlot=()=>$('provider').value==='bifrost'?'model':'model:'+$('provider').value;
 async function loadModels(){
-  const b=$('refresh'),current=$('model').value||localStorage.model||(await(await fetch('/config')).json()).model;
-  options([],current);b.disabled=true;b.textContent='…';
+  const b=$('refresh'),provider=$('provider').value,key=$('apikey').value.trim(),bifrost=provider==='bifrost';
+  let current=localStorage[modelSlot()]||'';
+  if(bifrost&&!current)current=(await(await fetch('/config')).json()).model;
+  modelsReady=false;
+  if(bifrost?!$('baseurl').value.trim():!key){options([],current);b.textContent='⟳';b.title=bifrost?'Enter the Bifrost URL to list models':'Enter the API key to list models';return}
+  options([],current);b.disabled=true;b.textContent='…';modelsReady=false;
   try{
-    const d=await(await fetch('/models')).json();if(d.error)throw new Error(d.error);
-    options(d.models,current);b.textContent='⟳';b.title=d.models.length+' models. Fetch again from Bifrost';
-  }catch(e){b.textContent='⟳ Retry';b.title=e.message}
-  b.disabled=false;
+    const d=await postJson('/models',{provider,api_key:key,base_url:$('baseurl').value.trim()});if(d.error)throw new Error(d.error);
+    if(provider!==$('provider').value)return;
+    options(d.models,current||(d.models.includes(d.default)?d.default:d.models[0]));modelsReady=true;b.textContent='⟳';b.title=d.models.length+' models. Fetch again';
+  }catch(e){
+    b.textContent='⟳ Retry';b.title=e.message;
+    // After a reload the key is gone, which is expected rather than an error.
+    log.append(key?el('div','card err',e.message):el('div','card note','Enter the Bifrost virtual key in Admin to list models.'));
+  }
+  finally{b.disabled=false}
 }
-$('refresh').onclick=loadModels;$('model').onchange=()=>{localStorage.model=$('model').value;showMode($('model').value)};loadModels();
+function showProvider(){
+  const bifrost=$('provider').value==='bifrost';
+  $('baseurl').hidden=!bifrost;
+  $('apikey').placeholder=bifrost?'Bifrost virtual key':($('provider').value==='openai'?'OpenAI API key':'Claude API key');
+  $('apikey').value=keys[$('provider').value]||'';
+}
+// The gateway address is remembered; keys never are.
+$('baseurl').value=localStorage.baseurl||'';$('baseurl').onchange=()=>{localStorage.baseurl=$('baseurl').value.trim();loadModels()};
+let chosen=localStorage.provider||'bifrost';$('provider').value=chosen;showProvider();
+$('provider').onchange=()=>{
+  if($('send').disabled){$('provider').value=chosen;return}
+  chosen=localStorage.provider=$('provider').value;showProvider();
+  newChat(); // one provider's conversation and tenant data are not passed to another
+  if(chosen!=='bifrost')log.prepend(el('div','card note','Questions and tool results, including tenant data, will be sent to '+$('provider').selectedOptions[0].textContent+'. The key stays in this page and is forgotten on reload.'));
+  $('admin').hidden=false;loadModels();if(chosen!=='bifrost'&&!$('apikey').value)$('apikey').focus();
+};
+// Once both the model and FortiCNAPP are set up, the Admin panel gets out of the way.
+function closeAdminWhenReady(){if(modelsReady&&account)$('admin').hidden=true}
+$('apikey').onchange=async()=>{keys[$('provider').value]=$('apikey').value.trim();await loadModels();closeAdminWhenReady()};
+$('refresh').onclick=loadModels;$('model').onchange=()=>{localStorage[modelSlot()]=$('model').value;showMode($('model').value)};
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const cells=l=>l.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,'|'));
 // Minimal markdown: tables and text. Everything goes in via textContent, so no HTML injection.
@@ -202,8 +299,61 @@ function showResult(step,e,question){
   if(e.tool==='run_lql'&&!e.is_error)step.append(button('Save query',b=>save(e.args.query,question,b)));
   step.open=found.length>0;
 }
+// The card of a compliance report, CodeSec scan or crypto test, new or from history.
+function reportCard(type,d,question,label){
+  const card=el('div','card'),tables=Dash.datasets(d.report),lines=d.report.split('\n');
+  const titles=type==='codesec'?lines.filter(l=>/^(Dependency|Code|Secrets|IaC)\b.*\(\d/.test(l)):[];
+  const title=n=>type==='compliance'?(n?'Violated policies':'Framework summary'):type==='tls'?(n?'Handshake tests':'Summary'):(n?titles[n-1]||'Findings':'Scan summary');
+  tables.forEach((t,n)=>card.append(Dash.widget(t,d.report,title(n),type==='compliance'?label:question),button('CSV',()=>csv([t.columns,...t.rows]))));
+  const notes=type==='tls'?[lines.at(-1)]:lines.filter(l=>l&&!l.startsWith('|')&&!titles.includes(l)&&!l.startsWith('Violated policies')&&l!=='Compliance framework findings');
+  card.append(el('pre',null,notes.join('\n')));
+  if(d.sbom)card.append(button('SBOM (CycloneDX)',()=>download(d.name+'.cdx.json',d.sbom.cyclonedx,'application/json')),
+    button('SBOM (SPDX)',()=>download(d.name+'.spdx.json',d.sbom.spdx,'application/json')));
+  const file=type==='compliance'?'compliance.md':d.name+'-'+type+'.md';
+  card.append(button('Download report',()=>download(file,d.report,'text/markdown')));
+  return card;
+}
+// Chat history. Keys are never part of it.
+let items=[],chatId=null,account='',saved=Chats.load(localStorage);
+function saveChat(...added){
+  items.push(...added.map(Chats.slim));chatId??=String(Date.now());
+  saved=Chats.persist(localStorage,Chats.upsert(saved,{id:chatId,title:items[0].text.slice(0,80),provider:$('provider').value,account,history,ledger,tokens,items}));
+  showChats();
+}
+function replay(item){
+  if(item.kind==='user')return userMessage(item.text);
+  if(item.kind==='final')return showFinal(item.e,item.question,item.ran);
+  if(item.kind==='report')return reportCard(item.type,item.d,item.question,item.label);
+  const step=newStep(item.e.tool);showResult(step,item.e,item.question);step.open=false;return step;
+}
+function openChat(chat){
+  if($('send').disabled)return;
+  newChat();
+  log.append(...chat.items.map(replay));
+  if(Chats.sameContext(chat,$('provider').value,account)){
+    ({history,ledger,tokens}=structuredClone(chat));items=[...chat.items];chatId=chat.id;showTokens();
+  }else log.append(el('div','card note','This chat used another provider or FortiCNAPP account, so it is shown for reading. A new question starts a new chat.'));
+  showChats();toBottom();
+}
+function showChats(){
+  const rows=saved.map(chat=>{
+    const li=el('li',chat.id===chatId?'current':null),open=el('button','open',chat.title),drop=el('button','drop','×');
+    open.type=drop.type='button';open.title=chat.title;drop.title='Delete this chat';drop.setAttribute('aria-label','Delete chat: '+chat.title);
+    open.onclick=()=>openChat(chat);
+    drop.onclick=()=>{if($('send').disabled)return;saved=Chats.persist(localStorage,saved.filter(c=>c.id!==chat.id));if(chat.id===chatId)newChat();else showChats()};
+    li.append(open,drop);return li;
+  });
+  $('chats').replaceChildren(...(rows.length?rows:[el('li','none','No saved chats yet')]));
+  $('clearchats').textContent='Clear history';
+}
+$('clearchats').onclick=()=>{
+  if($('send').disabled||!saved.length)return;
+  if($('clearchats').textContent==='Clear history'){$('clearchats').textContent='Click again to clear';return}
+  saved=Chats.persist(localStorage,[]);newChat();
+};
+
 // Every long action locks the same controls.
-function setBusy(on){for(const id of ['send','new','framework','csscan'])$(id).disabled=on}
+function setBusy(on){for(const id of ['send','new','clear','framework','csscan'])$(id).disabled=on}
 function userMessage(text){const row=el('div','user');row.append(el('span',null,text));return row}
 const nearBottom=()=>log.scrollHeight-log.scrollTop-log.clientHeight<160;
 function toBottom(){log.scrollTop=log.scrollHeight}
@@ -213,7 +363,10 @@ let running;
 $('stop').onclick=()=>running?.abort();
 $('form').onsubmit=async ev=>{
   ev.preventDefault();const question=$('q').value.trim();if(!question||$('send').disabled)return;
-  $('q').value='';grow();setBusy(true);clearWelcome();
+  if(Dash.wantsHelp(question)){$('q').value='';grow();const row=userMessage(question);log.append(row,welcome());row.scrollIntoView();return}
+  const needs=$($('provider').value==='bifrost'?'baseurl':'apikey');
+  if(!needs.value.trim()||!$('model').value){log.append(el('div','card err',($('provider').value==='bifrost'?'Enter the Bifrost URL and key':'Enter the API key')+' in Admin, and pick a model.'));$('admin').hidden=false;needs.focus();toBottom();return}
+  $('q').value='';grow();setBusy(true);
   running=new AbortController();$('stop').hidden=false;$('send').hidden=true;
   log.append(userMessage(question));
   const wait=el('div','waiting','Thinking…');log.append(wait);toBottom();
@@ -221,9 +374,10 @@ $('form').onsubmit=async ev=>{
   const add=n=>{const follow=nearBottom();log.insertBefore(n,wait);if(follow)toBottom();return n};
   let step,done=false,ran='';
   const earlier=tokens; // counts arrive as running totals for this question
+  const turn=[{kind:'user',text:question}]; // saved to history only if the question completes
   try{
     const res=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},signal:running.signal,
-      body:JSON.stringify({model:$('model').value.trim(),thinking:$('mode').value!=='fast',messages:[...history,{role:'user',content:question}],ledger})});
+      body:JSON.stringify({provider:$('provider').value,api_key:$('apikey').value.trim(),base_url:$('baseurl').value.trim(),model:$('model').value.trim(),thinking:$('mode').value!=='fast',messages:[...history,{role:'user',content:question}],ledger})});
     if(!res.ok)throw new Error('Server error '+res.status);
     const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
     while(true){
@@ -232,9 +386,12 @@ $('form').onsubmit=async ev=>{
       for(const line of lines){
         const e=JSON.parse(line);
         if(e.type==='tool_call'){step=add(newStep(e.tool));wait.textContent='Running: '+Dash.toolLabel(e.tool)}
-        else if(e.type==='tool_result'){const follow=nearBottom();if(!e.is_error)ran=Dash.usedLql(e.tool,e.args)||ran;showResult(step,e,question);wait.textContent='Thinking…';if(follow)toBottom()}
+        else if(e.type==='tool_result'){const follow=nearBottom();if(!e.is_error)ran=Dash.usedLql(e.tool,e.args)||ran;showResult(step,e,question);turn.push({kind:'step',e,question});wait.textContent='Thinking…';if(follow)toBottom()}
         else if(e.type==='usage'){tokens={input:earlier.input+e.usage.input,output:earlier.output+e.usage.output,context:e.usage.context};showTokens()}
-        else if(e.type==='final'){done=true;history=e.messages;ledger=e.ledger;const card=add(showFinal(e,question,ran));card.scrollIntoView({block:'nearest'})}
+        else if(e.type==='final'){
+          done=true;history=e.messages;ledger=e.ledger;const card=add(showFinal(e,question,ran));card.scrollIntoView({block:'nearest'});
+          const{messages,...kept}=e;saveChat(...turn,{kind:'final',e:kept,question,ran});
+        }
         else if(e.type==='error'){done=true;add(el('div','card err',e.error+' Try again, or pick another model.'))}
       }
     }
@@ -274,25 +431,23 @@ function loadFrameworks(){
       menu.replaceChildren(new Option('Compliance reports ('+d.frameworks.length+')',''),new Option('All frameworks, all clouds','*'),
         ...Dash.frameworkMenu(d.frameworks).map(g=>{const group=el('optgroup');group.label=g.cloud;group.append(...g.items.map(i=>{const o=new Option(i.label,i.value);o.disabled=i.disabled;return o}));return group}));
       return d.frameworks;
-    }catch(e){frameworks=undefined;menu.replaceChildren(new Option('Retry loading frameworks','retry'),new Option('Frameworks unavailable',''));menu.value='';menu.title=e.message;throw e}
+    }catch(e){frameworks=undefined;menu.replaceChildren(new Option(/Admin/.test(e.message)?'Upload the key in Admin':'Frameworks unavailable',''),new Option('Retry loading frameworks','retry'));menu.value='';menu.title=e.message;throw e}
   })();
 }
 async function complianceReport(names,label){
   if($('send').disabled)return;
   const question='Compliance report: '+label;
-  setBusy(true);clearWelcome();
+  setBusy(true);
   log.append(userMessage(question));
   const wait=el('div','waiting','Fetching the last 7 days. Large clouds can take a minute.');log.append(wait);toBottom();
   try{
     const d=await(await fetch('/compliance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({frameworks:names})})).json();
     if(d.error)throw new Error(d.error);
-    const card=el('div','card'),tables=Dash.datasets(d.report);
-    tables.forEach((t,n)=>{card.append(Dash.widget(t,d.report,n?'Violated policies':'Framework summary',label),button('CSV',()=>csv([t.columns,...t.rows])))});
-    const notes=d.report.split('\n').filter(l=>l&&!l.startsWith('|')&&!l.startsWith('Violated policies')&&l!=='Compliance framework findings');
-    card.append(el('pre',null,notes.join('\n')),button('Download report',()=>download('compliance.md',d.report,'text/markdown')));
+    const card=reportCard('compliance',d,question,label);
     log.insertBefore(card,wait);
     // Keep it in the conversation so follow-up questions can refer to it.
     history.push({role:'user',content:question},{role:'assistant',content:d.report.slice(0,12000)});
+    saveChat({kind:'user',text:question},{kind:'report',type:'compliance',d,question,label});
     card.scrollIntoView();
   }catch(e){log.insertBefore(el('div','card err',e.message),wait)}
   wait.remove();setBusy(false);
@@ -318,7 +473,7 @@ $('cs').onsubmit=async ev=>{
   ev.preventDefault();const url=$('csurl').value.trim();if(!url||$('send').disabled)return;
   const payload={url,branch:$('csbranch').value.trim(),username:$('csuser').value.trim(),token:$('cstoken').value};
   const question='CodeSec scan: '+url+(payload.branch?' @ '+payload.branch:'');
-  setBusy(true);clearWelcome();
+  setBusy(true);
   const wait=el('div','card note'),started=Date.now();log.append(wait);
   const tick=()=>{wait.textContent=$('csnote').textContent=Dash.scanProgress(Math.round((Date.now()-started)/1000))};
   tick();const timer=setInterval(tick,1000);toBottom();
@@ -329,34 +484,57 @@ $('cs').onsubmit=async ev=>{
     if(d.error)throw new Error(d.error);
     $('cstoken').value='';$('cs').hidden=true;$('csnote').textContent='Scan finished.';
     log.insertBefore(userMessage(question),wait);
-    const card=el('div','card'),tables=Dash.datasets(d.report),titles=d.report.split('\n').filter(l=>/^(Dependency|Code|Secrets|IaC)\b.*\(\d/.test(l));
-    tables.forEach((t,n)=>card.append(Dash.widget(t,d.report,n?titles[n-1]||'Findings':'Scan summary',question),button('CSV',()=>csv([t.columns,...t.rows]))));
-    card.append(el('pre',null,d.report.split('\n').filter(l=>l&&!l.startsWith('|')&&!titles.includes(l)).join('\n')),
-      button('SBOM (CycloneDX)',()=>download(d.name+'.cdx.json',d.sbom.cyclonedx,'application/json')),
-      button('SBOM (SPDX)',()=>download(d.name+'.spdx.json',d.sbom.spdx,'application/json')),
-      button('Download report',()=>download(d.name+'-codesec.md',d.report,'text/markdown')));
+    const card=reportCard('codesec',d,question);
     log.insertBefore(card,wait);
     history.push({role:'user',content:question},{role:'assistant',content:d.report.slice(0,12000)});
+    saveChat({kind:'user',text:question},{kind:'report',type:'codesec',d,question});
     card.scrollIntoView();
   }catch(e){$('csnote').textContent='Scan failed.';log.insertBefore(el('div','card err',e.message),wait)}
   finally{clearInterval(timer);wait.remove();setBusy(false)}
 };
+// Admin: the FortiCNAPP key stays in the server's memory. The page reads the file and forgets it.
+function showKey(s){
+  $('adminremove').hidden=!s.uploaded;
+  $('adminnote').textContent=(s.uploaded?'FortiCNAPP key loaded (hidden) for '+s.account+(s.sub_account?' (sub-account '+s.sub_account+')':'')+'.':'No key uploaded: FortiCNAPP questions and compliance reports need one.')+' An uploaded key is held in memory only, never written to disk, and forgotten when the app restarts.';
+}
+function keyChanged(s){
+  showKey(s);account=s.account||'';newChat(); // evidence from one account must not carry into another
+  frameworks=undefined;$('fw').replaceChildren();$('fw').hidden=true;loadFrameworks().catch(()=>{});
+}
+$('adminbtn').onclick=async()=>{
+  $('admin').hidden=!$('admin').hidden;
+  if(!$('admin').hidden)try{showKey(await(await fetch('/admin/credentials')).json())}catch(e){$('adminnote').textContent=e.message}
+};
+// The file is sent as soon as it is chosen and the picker cleared, so its name and contents never show.
+$('adminupload').onclick=()=>$('adminfile').click();
+$('adminform').onsubmit=ev=>ev.preventDefault();
+$('adminfile').onchange=async()=>{
+  const file=$('adminfile').files[0];$('adminfile').value='';if(!file||$('send').disabled)return;
+  if(file.size>10000){$('adminnote').textContent='That file is too large to be an API key file.';return}
+  $('adminupload').disabled=true;$('adminnote').textContent='Checking the key with FortiCNAPP…';
+  try{
+    const d=await postJson('/admin/credentials',{file:await file.text(),account:$('adminaccount').value.trim()});
+    if(d.error)throw new Error(d.error);
+    $('adminaccount').value='';keyChanged(d);closeAdminWhenReady();
+  }catch(e){$('adminnote').textContent=e.message}
+  finally{$('adminupload').disabled=false}
+};
+$('adminremove').onclick=async()=>{if($('send').disabled)return;keyChanged(await postJson('/admin/credentials/remove',{}))};
 $('tlsbtn').onclick=()=>{$('tls').hidden=!$('tls').hidden;if(!$('tls').hidden)$('tlstarget').focus()};
 $('tls').onsubmit=async ev=>{
   ev.preventDefault();const target=$('tlstarget').value.trim();if(!target||$('send').disabled)return;
   const question='Crypto compliance test: '+target;
-  setBusy(true);clearWelcome();
+  setBusy(true);
   const wait=el('div','card note','Testing TLS handshakes on '+target+'…');log.append(wait);toBottom();
   try{
     const d=await postJson('/crypto',{target,ca_bundle:$('tlsca').value.trim()});
     if(d.error)throw new Error(d.error);
     $('tls').hidden=true;
     log.insertBefore(userMessage(question),wait);
-    const card=el('div','card'),tables=Dash.datasets(d.report);
-    tables.forEach((t,n)=>card.append(Dash.widget(t,d.report,n?'Handshake tests':'Summary',question),button('CSV',()=>csv([t.columns,...t.rows]))));
-    card.append(el('pre',null,d.report.split('\n').at(-1)),button('Download report',()=>download(d.name+'-tls.md',d.report,'text/markdown')));
+    const card=reportCard('tls',d,question);
     log.insertBefore(card,wait);
     history.push({role:'user',content:question},{role:'assistant',content:d.report});
+    saveChat({kind:'user',text:question},{kind:'report',type:'tls',d,question});
     card.scrollIntoView();
   }catch(e){log.insertBefore(el('div','card err',e.message),wait)}
   finally{wait.remove();setBusy(false)}
@@ -401,27 +579,45 @@ $('kbform').onsubmit=async ev=>{
   finally{$('kbadd').disabled=false}
 };
 loadWikis().catch(()=>{});
-const STARTERS={
-  'Investigate':['Investigate the most recent high severity alert','Show the top alerts in the last 7 days'],
-  'Exposure':['Which internet-exposed hosts have critical vulnerabilities?','List unencrypted RDS instances'],
-  'Posture':['Which IAM users have console access without MFA?','Which S3 buckets are outside Canada?'],
-  // These fetch the framework report directly, without the model.
-  'Cloud Framework Compliance':[['AWS compliance report, all frameworks',['all:AWS']],['Azure compliance report, all frameworks',['all:AZURE']],
-    ['GCP compliance report, all frameworks',['all:GCP']],['OCI compliance report, all frameworks',['all:OCI']]]};
+// One line per feature, each with one example. An array is a compliance report, a string is a question,
+// and {open} shows that feature's form.
+const STARTERS=[
+  ['Investigate','Investigate the most recent high severity alert'],
+  ['Exposure','Which internet-exposed hosts have critical vulnerabilities?'],
+  ['Posture','Which IAM users have console access without MFA?'],
+  ['Cloud Framework Compliance',['all:AWS'],'AWS compliance report, all frameworks'],
+  ['CodeSec',{open:'csbtn',panel:'cs'},'Scan a Git repository for code, dependency, secret and IaC findings'],
+  ['Crypto compliance',{open:'tlsbtn',panel:'tls'},'Test an endpoint for post-quantum TLS'],
+  ['Knowledge',{open:'kbbtn',panel:'kb'},'Add a wiki and ask questions from it']];
 function welcome(){
-  const box=el('div','welcome'),grid=el('div','starters');
+  const box=el('div','welcome'),list=el('div','starters');
   box.append(el('h1',null,'What do you want to check?'),el('p',null,'Ask in plain words. I am your FortiCNAPP expert: I can investigate alerts, generate compliance reports and show you how to remediate findings. In investigation reports, I check each claim against the evidence I collected.'));
-  for(const [title,asks] of Object.entries(STARTERS)){
-    const s=el('section');s.append(el('h2',null,title));
-    for(const ask of asks){
-      const [text,names]=Array.isArray(ask)?ask:[ask],b=el('button',null,text);b.type='button';
-      b.onclick=()=>{if($('send').disabled)return;if(names){complianceReport(names,text);return}$('q').value=text;$('form').requestSubmit()};s.append(b);
-    }
-    grid.append(s);
+  for(const [feature,action,label] of STARTERS){
+    const b=el('button',null,label||action);b.type='button';
+    b.onclick=()=>{
+      if($('send').disabled)return;
+      if(Array.isArray(action))complianceReport(action,label);
+      else if(action.open){if($(action.panel).hidden)$(action.open).onclick()}
+      else{$('q').value=action;$('form').requestSubmit()}
+    };
+    list.append(el('h2',null,feature),b);
   }
-  box.append(grid);return box;
+  box.append(list);return box;
 }
-function clearWelcome(){if(log.firstChild?.className==='welcome')log.replaceChildren()}
-$('new').onclick=()=>{history=[];ledger=[];tokens=NO_TOKENS;showTokens();log.replaceChildren(welcome());$('q').focus()};
-log.replaceChildren(welcome());
+function newChat(){history=[];ledger=[];tokens=NO_TOKENS;showTokens();log.replaceChildren();items=[];chatId=null;showChats();$('q').focus()}
+$('new').onclick=newChat;
+$('clear').onclick=()=>{for(const id of ['admin','fw','cs','tls','kb'])$(id).hidden=true;newChat()};
+// The navigation shows which feature panel is open.
+for(const [btn,panel] of [['fwbtn','fw'],['csbtn','cs'],['tlsbtn','tls'],['kbbtn','kb'],['adminbtn','admin']]){
+  const mark=()=>$(btn).setAttribute('aria-expanded',String(!$(panel).hidden));
+  new MutationObserver(mark).observe($(panel),{attributes:true,attributeFilter:['hidden']});mark();
+}
+// "On this page": the top, then each question or report of this chat.
+function contents(){
+  const entry=(label,target)=>{const li=el('li'),b=el('button',null,label);b.type='button';b.onclick=()=>target?target.scrollIntoView({block:'start'}):log.scrollTo({top:0});li.append(b);return li};
+  $('toc').replaceChildren(entry('Top'),...[...log.querySelectorAll(':scope>.user')].map(row=>entry(row.textContent,row)));
+}
+new MutationObserver(contents).observe(log,{childList:true});contents();
+showChats();fetch('/admin/credentials').then(r=>r.json()).then(s=>{account=s.account||''}).catch(()=>{});
+loadModels();
 </script></body></html>
