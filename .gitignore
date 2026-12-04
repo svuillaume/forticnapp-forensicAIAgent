@@ -1,0 +1,6 @@
+.venv/
+.env
+__pycache__/
+model_test_results.md
+.DS_Store
+.venv-checkov/

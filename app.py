@@ -1,0 +1,141 @@
+"""Local web app: one chat page, one /ask stream. Run: python app.py"""
+import asyncio
+import json
+import os
+
+import uvicorn
+from starlette.applications import Starlette
+from starlette.middleware import Middleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.responses import FileResponse, JSONResponse, StreamingResponse
+from starlette.routing import Route
+
+import backend
+import codesec
+from agent import load_skills, run_agent
+
+PORT = int(os.environ.get('PORT', '8765'))
+
+
+async def body(request):
+    # Requiring JSON means other websites cannot post here without a (refused) CORS preflight.
+    if not request.headers.get('content-type', '').startswith('application/json'):
+        return None
+    try:
+        data = await request.json()
+    except ValueError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def page_file(name):
+    # The page and its scripts change together; a cached old script would break a new page.
+    return FileResponse(os.path.join(backend.HERE, name), headers={'Cache-Control': 'no-store'})
+
+
+async def index(request):
+    return page_file('index.html')
+
+
+async def asset(request):
+    return page_file(request.url.path.lstrip('/'))
+
+
+async def config(request):
+    return JSONResponse({'model': backend.MODEL})
+
+
+async def models(request):
+    try:
+        return JSONResponse({'models': await asyncio.to_thread(backend.list_models)})
+    except RuntimeError as e:
+        return JSONResponse({'error': str(e)}, status_code=502)
+
+
+async def framework_list(request):
+    try:
+        found = await asyncio.to_thread(backend.frameworks.fetch_catalog, backend.LQL_DIR)
+    except Exception as e:
+        return JSONResponse({'error': str(e)}, status_code=502)
+    return JSONResponse({'frameworks': [{'name': f['name'], 'cloud': f['cloud'], 'policies': len(f['policies']), 'legacy': f['legacy']}
+                                        for f in found]})
+
+
+async def compliance(request):
+    data = await body(request)
+    names = data and data.get('frameworks')
+    if not isinstance(names, list) or not names or not all(isinstance(n, str) for n in names):
+        return JSONResponse({'error': 'Expected JSON {frameworks: [names]}'}, status_code=400)
+    try:
+        return JSONResponse({'report': await asyncio.to_thread(backend.frameworks.findings, backend.LQL_DIR, names)})
+    except Exception as e:
+        return JSONResponse({'error': str(e)}, status_code=502)
+
+
+async def codesec_scan(request):
+    data = await body(request) or {}
+    fields = [data.get(k) or '' for k in ('url', 'branch', 'username', 'token')]
+    if not fields[0] or not all(isinstance(v, str) for v in fields):
+        return JSONResponse({'error': 'Expected JSON {url}'}, status_code=400)
+    try:
+        return JSONResponse(await asyncio.to_thread(codesec.scan, *fields))
+    except codesec.AuthRequired as e:
+        return JSONResponse({'auth_required': True, 'error': str(e)}, status_code=401)
+    except ValueError as e:
+        return JSONResponse({'error': str(e)}, status_code=400)
+    except Exception as e:
+        return JSONResponse({'error': str(e)}, status_code=502)
+
+
+async def ask(request):
+    data = await body(request)
+    if not data or not data.get('messages'):
+        return JSONResponse({'error': 'Expected JSON {messages}'}, status_code=400)
+
+    async def stream():
+        queue = asyncio.Queue()
+
+        # The MCP session must open and close inside a single task.
+        async def work():
+            try:
+                async with backend.mcp_session() as (tools, call_tool):
+                    call_model = backend.model_caller(data.get('model') or backend.MODEL)
+                    async for event in run_agent(data['messages'], tools, call_model, call_tool,
+                                                 skills=load_skills(), evidence=data.get('ledger')):
+                        await queue.put(event)
+            except Exception as e:
+                while getattr(e, 'exceptions', None):  # unwrap task-group errors
+                    e = e.exceptions[0]
+                await queue.put({'type': 'error', 'error': str(e)})
+            finally:
+                await queue.put(None)
+
+        task = asyncio.create_task(work())
+        try:
+            while (event := await queue.get()) is not None:
+                yield json.dumps(event) + '\n'
+        finally:
+            task.cancel()
+
+    return StreamingResponse(stream(), media_type='application/x-ndjson')
+
+
+async def save(request):
+    data = await body(request)
+    if not data or not data.get('yaml'):
+        return JSONResponse({'error': 'Expected JSON {yaml}'}, status_code=400)
+    async with backend.mcp_session() as (_, call_tool):
+        out = await call_tool('save_lql', {'yaml_text': data['yaml']})
+    return JSONResponse({'message': out})
+
+
+app = Starlette(
+    routes=[Route('/', index), Route('/config', config), Route('/dashboard.js', asset), Route('/dashboard.css', asset), Route('/models', models), Route('/frameworks', framework_list),
+            Route('/compliance', compliance, methods=['POST']),
+            Route('/codesec', codesec_scan, methods=['POST']),
+            Route('/ask', ask, methods=['POST']), Route('/save', save, methods=['POST'])],
+    middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1'])],
+)
+
+if __name__ == '__main__':
+    uvicorn.run(app, host='127.0.0.1', port=PORT)

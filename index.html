@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FortiCNAPP AI Agent</title>
+<link rel="stylesheet" href="/dashboard.css">
+<style>
+:root{--bg:#f3f5f8;--surface:#fff;--ink:#18212f;--dim:#5d6b7e;--line:#dce2ea;--soft:#e9edf3;--accent:#c8201c;--link:#1f55c4}
+@media(prefers-color-scheme:dark){:root{--bg:#10141b;--surface:#181e27;--ink:#e7ebf1;--dim:#9ba7b8;--line:#2a3340;--soft:#222a36;--accent:#e0433b;--link:#8db0ff}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100vh;height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}button:disabled,select:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+button,select,input{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:6px 12px;font-size:13.5px;min-width:0}
+button:hover:not(:disabled),select:hover:not(:disabled){border-color:var(--dim)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{margin-right:auto;font-weight:650;display:flex;align-items:center;gap:9px}
+.brand i{width:10px;height:22px;border-radius:3px;background:var(--accent)}
+header select{max-width:230px}.group{display:flex;gap:4px}
+.panel-bar{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 18px}
+#fw{max-height:45vh;overflow:auto}#fw label{display:block;font-size:13px}
+#cs{display:flex;flex-wrap:wrap;gap:8px}#csurl{flex:1;min-width:260px}#csauth{display:flex;gap:8px;flex-wrap:wrap}#csnote{flex-basis:100%;font-size:12.5px}
+#log{flex:1;overflow:auto;padding:20px 18px 8px;scroll-behavior:smooth}
+#log>*{width:100%;max-width:1040px;margin-left:auto;margin-right:auto}
+.welcome{padding-top:6vh}.welcome h1{font-size:26px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}.welcome>p{margin:0 0 26px;color:var(--dim);max-width:62ch}
+.starters{display:grid;gap:0 28px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.starters h2{font-size:14px;margin:0 0 4px}.starters section{margin-bottom:20px}
+.starters button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:9px 4px;color:var(--dim)}
+.starters button:hover{color:var(--ink);background:var(--soft)}
+.user{display:flex;justify-content:flex-end;margin-top:22px;margin-bottom:12px}
+.user span{background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:16px 16px 4px 16px;max-width:min(80%,70ch);white-space:pre-wrap;overflow-wrap:anywhere}
+/* The investigation trail: each tool run is a node on one line, labelled with its evidence ID. */
+#log>details.step{position:relative;margin-top:0;margin-bottom:0;padding:3px 0 3px 26px;border:0;background:none}
+.step::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--line)}
+.step::after{content:"";position:absolute;left:2px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:3px solid var(--link)}
+.step.failed::after{border-color:var(--accent)}.step.running::after{border-color:var(--dim);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.3}}@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+.step>summary{display:flex;gap:10px;align-items:baseline;list-style:none;cursor:pointer;padding:3px 6px;border-radius:6px;font-size:13.5px}
+.step>summary::-webkit-details-marker{display:none}.step>summary:hover{background:var(--soft)}
+.eid{font:600 11.5px ui-monospace,monospace;color:var(--link)}.step .meta{color:var(--dim);font-size:12.5px}.step.failed .meta{color:var(--accent)}
+.step .args{font:12px/1.5 ui-monospace,monospace;color:var(--dim);overflow-wrap:anywhere;margin:4px 6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 20px 12px;margin-top:12px;margin-bottom:14px}
+.card.note{padding:12px 20px}.card.err{border-color:var(--accent);color:var(--accent);padding:12px 20px}
+.md p{white-space:pre-line;margin:10px 0;max-width:82ch;overflow-wrap:anywhere}.md h3{font-size:16.5px;margin:18px 0 6px}.md h4{font-size:15px;margin:14px 0 4px}
+.md ul,.md ol{margin:8px 0;padding-left:22px;max-width:82ch}.md li{margin:3px 0}.md hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+code{font:.88em ui-monospace,monospace;background:var(--soft);border-radius:4px;padding:1px 5px}
+pre{white-space:pre-wrap;font:12.5px/1.55 ui-monospace,monospace;margin:8px 0;overflow-wrap:anywhere}
+.md pre{background:var(--soft);border-radius:10px;padding:12px 14px}
+.wide,.out{overflow:auto}.out{max-height:380px;margin-top:6px}
+table{border-collapse:collapse;font-size:13px;margin:8px 0}td,th{border-bottom:1px solid var(--line);padding:6px 12px 6px 0;text-align:left;vertical-align:top}th{font-weight:600}
+details:not(.step){margin:6px 0}summary{cursor:pointer;color:var(--dim);font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button.small{font-size:12.5px;padding:3px 11px;margin:6px 6px 0 0}.actions button.small{margin:0}
+.ledger{font-size:12.5px;color:var(--dim);border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.err{color:var(--accent)}.dim{color:var(--dim)}
+a.cite{color:var(--link);cursor:pointer;text-decoration:underline}mark{background:var(--accent);color:#fff;border-radius:3px;padding:0 4px}
+.waiting{color:var(--dim);font-size:13.5px;padding:4px 0 10px 26px}
+footer{padding:6px 18px 14px}
+#form{max-width:1040px;margin:0 auto;display:flex;gap:10px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 16px}
+#form:focus-within{border-color:var(--dim)}
+#q{flex:1;border:0;background:none;resize:none;max-height:180px;padding:7px 0;line-height:1.5;outline:0}
+#form button{padding:8px 20px}
+.hint{max-width:1040px;margin:6px auto 0;color:var(--dim);font-size:12px;text-align:center}
+@media(max-width:640px){.brand{flex-basis:100%}header select{max-width:46vw}.hint{display:none}}
+</style></head><body>
+<header><span class="brand"><i></i>FortiCNAPP AI Agent</span>
+<span class="group"><select id="model" aria-label="Model" title="Bifrost model"></select><button id="refresh" type="button" title="Fetch all models from Bifrost">⟳</button></span>
+<span class="group"><select id="framework" aria-label="Compliance report" title="Pick a framework to fetch its compliance report"><option value="">Loading frameworks…</option></select><button id="fwbtn" type="button" title="Pick several frameworks">Select several</button></span>
+<button id="csbtn" type="button">CodeSec</button><button id="new" type="button">New chat</button></header>
+<div id="fw" class="panel-bar" hidden></div>
+<form id="cs" class="panel-bar" hidden autocomplete="off">
+<input id="csurl" type="url" required placeholder="https://github.com/org/project (GitHub, GitLab or Bitbucket)" aria-label="Repository link">
+<input id="csbranch" placeholder="Branch (default)" aria-label="Branch">
+<span id="csauth" hidden><input id="csuser" placeholder="Git user (optional)" aria-label="Git user name" autocomplete="off"><input id="cstoken" type="password" placeholder="Read-only access token" aria-label="Access token" autocomplete="new-password"></span>
+<button id="csscan" class="primary">Scan repository</button>
+<button id="csprivate" type="button">Private repository?</button>
+<div id="csnote" class="dim" role="status">SAST, SCA, secrets, IaC and SBOM with the lacework scanners. A scan takes a few minutes. Dependency analysis runs on this computer: scan repositories you trust.</div>
+</form>
+<main id="log" aria-live="polite"></main>
+<footer><form id="form"><textarea id="q" rows="1" placeholder="Ask about your cloud security" aria-label="Question"></textarea><button id="stop" type="button" hidden>Stop</button><button id="send" class="primary">Ask</button></form>
+<div class="hint">Enter sends, Shift+Enter adds a line. Answers come from read-only tools; check important findings in FortiCNAPP.</div></footer>
+<script src="/dashboard.js"></script>
+<script>
+const $=id=>document.getElementById(id), log=$('log'); let history=[], ledger=[];
+function options(list,selected){$('model').replaceChildren(...[...new Set([selected,...list])].map(m=>new Option(m,m,false,m===selected)))}
+async function loadModels(){
+  const b=$('refresh'),current=$('model').value||localStorage.model||(await(await fetch('/config')).json()).model;
+  options([],current);b.disabled=true;b.textContent='…';
+  try{
+    const d=await(await fetch('/models')).json();if(d.error)throw new Error(d.error);
+    options(d.models,current);b.textContent='⟳';b.title=d.models.length+' models. Fetch again from Bifrost';
+  }catch(e){b.textContent='⟳ Retry';b.title=e.message}
+  b.disabled=false;
+}
+$('refresh').onclick=loadModels;$('model').onchange=()=>localStorage.model=$('model').value;loadModels();
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const cells=l=>l.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,'|'));
+// Minimal markdown: tables and text. Everything goes in via textContent, so no HTML injection.
+function render(md){
+  const box=el('div'),lines=md.split('\n'),tables=[];let text=[];
+  const flush=()=>{if(text.join('').trim())box.append(el('pre',null,text.join('\n').replace(/\*\*/g,'')));text=[]};
+  for(let i=0;i<lines.length;i++){
+    if(lines[i].trim().startsWith('|')&&/^\s*\|[\s:|-]+\|\s*$/.test(lines[i+1]||'')){
+      flush();const rows=[cells(lines[i])];i+=2;
+      while(i<lines.length&&lines[i].trim().startsWith('|'))rows.push(cells(lines[i++]));i--;
+      const t=el('table');rows.forEach((r,n)=>{const tr=t.insertRow();r.forEach(c=>tr.append(el(n?'td':'th',null,c)))});
+      box.append(t);tables.push(rows);
+    }else text.push(lines[i]);
+  }
+  flush();return{box,tables};
+}
+function button(label,fn){const b=el('button','small',label);b.type='button';b.onclick=()=>fn(b);return b}
+function csv(rows){
+  const safe=c=>'"'+(/^[=+\-@]/.test(c)?"'"+c:c).replace(/"/g,'""')+'"';
+  const a=el('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(safe).join(',')).join('\n')],{type:'text/csv'}));a.download='result.csv';a.click();
+}
+async function save(query,question,b){
+  let yaml=query;
+  if(!/queryText:/.test(query)){
+    const id=prompt('Query ID',('Custom_'+question.replace(/[^A-Za-z0-9]+/g,'_')).slice(0,60));if(!id)return;
+    yaml=`queryId: ${id}\nqueryText: |-\n`+query.split('\n').map(l=>'  '+l).join('\n');
+  }
+  b.disabled=true;
+  const r=await(await fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({yaml})})).json();
+  b.textContent=/^Error/.test(r.message||r.error)?'Save failed':'Saved';b.title=r.message||r.error;
+}
+// Turns [E3 …] into links to that evidence and highlights Unverified.
+function decorate(root){
+  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+  while(walk.nextNode())nodes.push(walk.currentNode);
+  for(const n of nodes){
+    const parts=n.data.split(/(\bE\d+\b|\bUnverified\b)/);if(parts.length<2)continue;
+    n.replaceWith(...parts.map((p,i)=>{
+      if(!(i%2))return p;
+      if(p==='Unverified')return el('mark',null,p);
+      const a=el('a','cite',p);a.onclick=()=>{const d=[...log.querySelectorAll('[data-eid="'+p+'"]')].pop();if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}};return a;
+    }));
+  }
+}
+function download(name,text,type){const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+function showFinal(e,question,ran){
+  const c=el('div','card');
+  for(const s of Dash.answer(e.text,ran)){
+    if(s.lql){c.append(Dash.lqlBlock(s.lql));continue}
+    const box=Dash.markdown(s.text);decorate(box);c.append(box);
+  }
+  const actions=el('div','actions');
+  actions.append(button('Copy answer',b=>navigator.clipboard.writeText(e.text).then(()=>{b.textContent='Copied'})));
+  if(e.ledger.length){
+    c.append(el('div','ledger'+(e.unverified?' err':''),`Evidence ledger: ${e.ledger.length} entries, ${e.unverified} unverified claim(s). The check confirms quotes exist, not that conclusions are right.`));
+    actions.append(button('Export case',()=>download('case.json',JSON.stringify({question,report:e.text,unverified:e.unverified,ledger:e.ledger},null,2),'application/json')));
+  }
+  c.append(actions);
+  return c;
+}
+function newStep(tool){
+  const step=el('details','step running'),head=el('summary');
+  head.append(el('span',null,Dash.toolLabel(tool)),el('span','meta','running…'));step.append(head);return step;
+}
+function showResult(step,e,question){
+  step.className='step'+(e.is_error?' failed':'');
+  const head=step.firstChild;
+  head.replaceChildren(...[e.evidence_id&&el('span','eid',e.evidence_id),el('span',null,Dash.toolLabel(e.tool)),el('span','meta',Dash.stepSummary(e.output,e.is_error))].filter(Boolean));
+  if(e.evidence_id)step.dataset.eid=e.evidence_id;
+  if(Object.keys(e.args).length)step.append(el('div','args',e.tool+' '+JSON.stringify(e.args)));
+  const {box,tables}=render(e.output);box.className='out'+(e.is_error?' err':'');
+  const found=e.is_error||['load_skill','enable_tools','lql_guide','read_report','list_queries','list_frameworks'].includes(e.tool)?[]:Dash.datasets(e.output);
+  found.forEach((t,n)=>{
+    step.append(Dash.widget(t,e.output,Dash.toolLabel(e.tool)+(found.length>1?', table '+(n+1):''),[e.evidence_id,question].filter(Boolean).join(': ')));
+    step.append(button('CSV',()=>csv([t.columns,...t.rows])));
+  });
+  if(found.length){const raw=el('details');raw.append(el('summary',null,'Raw output'),box);step.append(raw)}
+  else step.append(box);
+  if(e.tool==='run_lql'&&!e.is_error)step.append(button('Save query',b=>save(e.args.query,question,b)));
+  step.open=found.length>0;
+}
+// Every long action locks the same controls.
+function setBusy(on){for(const id of ['send','new','framework','csscan'])$(id).disabled=on}
+function userMessage(text){const row=el('div','user');row.append(el('span',null,text));return row}
+const nearBottom=()=>log.scrollHeight-log.scrollTop-log.clientHeight<160;
+function toBottom(){log.scrollTop=log.scrollHeight}
+function grow(){const q=$('q');q.style.height='auto';q.style.height=q.scrollHeight+'px'}
+$('q').oninput=grow;
+let running;
+$('stop').onclick=()=>running?.abort();
+$('form').onsubmit=async ev=>{
+  ev.preventDefault();const question=$('q').value.trim();if(!question||$('send').disabled)return;
+  $('q').value='';grow();setBusy(true);clearWelcome();
+  running=new AbortController();$('stop').hidden=false;$('send').hidden=true;
+  log.append(userMessage(question));
+  const wait=el('div','waiting','Thinking…');log.append(wait);toBottom();
+  // Follow new output only while the reader is already at the bottom.
+  const add=n=>{const follow=nearBottom();log.insertBefore(n,wait);if(follow)toBottom();return n};
+  let step,done=false,ran='';
+  try{
+    const res=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},signal:running.signal,
+      body:JSON.stringify({model:$('model').value.trim(),messages:[...history,{role:'user',content:question}],ledger})});
+    if(!res.ok)throw new Error('Server error '+res.status);
+    const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
+    while(true){
+      const{done:end,value}=await reader.read();if(end)break;
+      buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+      for(const line of lines){
+        const e=JSON.parse(line);
+        if(e.type==='tool_call'){step=add(newStep(e.tool));wait.textContent='Running: '+Dash.toolLabel(e.tool)}
+        else if(e.type==='tool_result'){const follow=nearBottom();if(!e.is_error)ran=Dash.usedLql(e.tool,e.args)||ran;showResult(step,e,question);wait.textContent='Thinking…';if(follow)toBottom()}
+        else if(e.type==='final'){done=true;history=e.messages;ledger=e.ledger;const card=add(showFinal(e,question,ran));card.scrollIntoView({block:'nearest'})}
+        else if(e.type==='error'){done=true;add(el('div','card err',e.error+' Try again, or pick another model.'))}
+      }
+    }
+    if(!done)throw new Error('The connection ended early. Ask again.');
+  }catch(err){
+    const stopped=err.name==='AbortError';
+    if(step?.className.includes('running')){step.className='step failed';step.firstChild.append(el('span','meta',stopped?'stopped':'interrupted'))}
+    add(el('div',stopped?'card note':'card err',stopped?'Stopped. Nothing from this question was added to the conversation.':err.message));
+  }
+  wait.remove();running=undefined;$('stop').hidden=true;$('send').hidden=false;setBusy(false);$('q').focus();
+};
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('form').requestSubmit()}};
+function frameworkPanel(list){
+  const panel=$('fw'),groups=[];
+  const check=(text,on)=>{const l=el('label'),c=el('input');c.type='checkbox';c.onchange=on;l.append(c,' '+text);return[l,c]};
+  const [allL,all]=check('Select all frameworks ('+list.filter(f=>!f.legacy).length+', legacy hidden)',()=>groups.forEach(g=>{g.all.checked=all.checked;g.boxes.forEach(b=>b.checked=all.checked)}));
+  const bar=el('div');bar.append(button('Fetch report',()=>{
+    const names=groups.flatMap(g=>g.boxes.every(b=>b.checked)?['all:'+g.cloud]:g.boxes.filter(b=>b.checked).map(b=>b.value));
+    if(!names.length)return;
+    panel.hidden=true;complianceReport(names,names.join(', '));
+  }));
+  panel.replaceChildren(bar,allL);
+  for(const cloud of ['AWS','AZURE','GCP','OCI']){
+    const items=list.filter(f=>f.cloud===cloud&&!f.legacy),d=el('details'),g={cloud,boxes:[]};if(!items.length)continue;
+    d.append(el('summary',null,cloud+' ('+items.length+')'));
+    const [l,c]=check('All '+cloud,()=>g.boxes.forEach(b=>b.checked=c.checked));g.all=c;d.append(l);
+    items.forEach(f=>{const [row,box]=check(f.name+' · '+f.policies+' policies',()=>{g.all.checked=g.boxes.every(b=>b.checked)});box.value=f.name;g.boxes.push(box);d.append(row)});
+    groups.push(g);panel.append(d);
+  }
+}
+let frameworks;
+function loadFrameworks(){
+  return frameworks??=(async()=>{
+    const menu=$('framework');
+    try{
+      const d=await(await fetch('/frameworks')).json();if(d.error)throw new Error(d.error);
+      menu.replaceChildren(new Option('Compliance reports ('+d.frameworks.length+')',''),new Option('All frameworks, all clouds','*'),
+        ...Dash.frameworkMenu(d.frameworks).map(g=>{const group=el('optgroup');group.label=g.cloud;group.append(...g.items.map(i=>{const o=new Option(i.label,i.value);o.disabled=i.disabled;return o}));return group}));
+      return d.frameworks;
+    }catch(e){frameworks=undefined;menu.replaceChildren(new Option('Retry loading frameworks','retry'),new Option('Frameworks unavailable',''));menu.value='';menu.title=e.message;throw e}
+  })();
+}
+async function complianceReport(names,label){
+  if($('send').disabled)return;
+  const question='Compliance report: '+label;
+  setBusy(true);clearWelcome();
+  log.append(userMessage(question));
+  const wait=el('div','waiting','Fetching the last 7 days. Large clouds can take a minute.');log.append(wait);toBottom();
+  try{
+    const d=await(await fetch('/compliance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({frameworks:names})})).json();
+    if(d.error)throw new Error(d.error);
+    const card=el('div','card'),tables=Dash.datasets(d.report);
+    tables.forEach((t,n)=>{card.append(Dash.widget(t,d.report,n?'Violated policies':'Framework summary',label),button('CSV',()=>csv([t.columns,...t.rows])))});
+    const notes=d.report.split('\n').filter(l=>l&&!l.startsWith('|')&&!l.startsWith('Violated policies')&&l!=='Compliance framework findings');
+    card.append(el('pre',null,notes.join('\n')),button('Download report',()=>download('compliance.md',d.report,'text/markdown')));
+    log.insertBefore(card,wait);
+    // Keep it in the conversation so follow-up questions can refer to it.
+    history.push({role:'user',content:question},{role:'assistant',content:d.report.slice(0,12000)});
+    card.scrollIntoView();
+  }catch(e){log.insertBefore(el('div','card err',e.message),wait)}
+  wait.remove();setBusy(false);
+}
+$('framework').onchange=()=>{
+  const menu=$('framework'),value=menu.value;if(!value)return;
+  if(value==='retry'){loadFrameworks().catch(()=>{});return}
+  const label=menu.selectedOptions[0].textContent;menu.value='';
+  complianceReport(value==='*'?['all:AWS','all:AZURE','all:GCP','all:OCI']:[value],label);
+};
+loadFrameworks().catch(()=>{});
+$('fwbtn').onclick=async()=>{
+  const panel=$('fw');panel.hidden=!panel.hidden;if(panel.hidden||panel.hasChildNodes())return;
+  try{const list=await loadFrameworks();if(!panel.hasChildNodes())frameworkPanel(list)}
+  catch(e){panel.textContent=e.message;setTimeout(()=>{panel.replaceChildren()},4000)}
+};
+$('csbtn').onclick=()=>{$('cs').hidden=!$('cs').hidden;if(!$('cs').hidden)$('csurl').focus()};
+function askAuth(message){$('csauth').hidden=false;$('csprivate').hidden=true;$('csnote').textContent=message;$('cstoken').focus()}
+$('csprivate').onclick=()=>askAuth('Enter a read-only access token. It is used for this clone only and is not saved.');
+// A different repository must not receive the previous one's token.
+$('csurl').oninput=()=>{$('cstoken').value=''};
+$('cs').onsubmit=async ev=>{
+  ev.preventDefault();const url=$('csurl').value.trim();if(!url||$('send').disabled)return;
+  const payload={url,branch:$('csbranch').value.trim(),username:$('csuser').value.trim(),token:$('cstoken').value};
+  const question='CodeSec scan: '+url+(payload.branch?' @ '+payload.branch:'');
+  setBusy(true);clearWelcome();
+  const wait=el('div','card note'),started=Date.now();log.append(wait);
+  const tick=()=>{wait.textContent=$('csnote').textContent=Dash.scanProgress(Math.round((Date.now()-started)/1000))};
+  tick();const timer=setInterval(tick,1000);toBottom();
+  try{
+    const res=await fetch('/codesec',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),d=await res.json();
+    clearInterval(timer);
+    if(d.auth_required){askAuth(d.error+' Then press Scan again.');return}
+    if(d.error)throw new Error(d.error);
+    $('cstoken').value='';$('cs').hidden=true;$('csnote').textContent='Scan finished.';
+    log.insertBefore(userMessage(question),wait);
+    const card=el('div','card'),tables=Dash.datasets(d.report),titles=d.report.split('\n').filter(l=>/^(Dependency|Code|Secrets|IaC)\b.*\(\d/.test(l));
+    tables.forEach((t,n)=>card.append(Dash.widget(t,d.report,n?titles[n-1]||'Findings':'Scan summary',question),button('CSV',()=>csv([t.columns,...t.rows]))));
+    card.append(el('pre',null,d.report.split('\n').filter(l=>l&&!l.startsWith('|')&&!titles.includes(l)).join('\n')),
+      button('SBOM (CycloneDX)',()=>download(d.name+'.cdx.json',d.sbom.cyclonedx,'application/json')),
+      button('SBOM (SPDX)',()=>download(d.name+'.spdx.json',d.sbom.spdx,'application/json')),
+      button('Download report',()=>download(d.name+'-codesec.md',d.report,'text/markdown')));
+    log.insertBefore(card,wait);
+    history.push({role:'user',content:question},{role:'assistant',content:d.report.slice(0,12000)});
+    card.scrollIntoView();
+  }catch(e){$('csnote').textContent='Scan failed.';log.insertBefore(el('div','card err',e.message),wait)}
+  finally{clearInterval(timer);wait.remove();setBusy(false)}
+};
+const STARTERS={
+  'Investigate':['Investigate the most recent high severity alert','Show the top alerts in the last 7 days'],
+  'Exposure':['Which internet-exposed hosts have critical vulnerabilities?','List unencrypted RDS instances'],
+  'Posture':['Which IAM users have console access without MFA?','Which S3 buckets are outside Canada?']};
+function welcome(){
+  const box=el('div','welcome'),grid=el('div','starters');
+  box.append(el('h1',null,'What do you want to check?'),el('p',null,'Ask in plain words. I am your FortiCNAPP expert: I can investigate alerts, generate compliance reports and show you how to remediate findings. In investigation reports, I check each claim against the evidence I collected.'));
+  for(const [title,asks] of Object.entries(STARTERS)){
+    const s=el('section');s.append(el('h2',null,title));
+    for(const text of asks){const b=el('button',null,text);b.type='button';b.onclick=()=>{if($('send').disabled)return;$('q').value=text;$('form').requestSubmit()};s.append(b)}
+    grid.append(s);
+  }
+  box.append(grid);return box;
+}
+function clearWelcome(){if(log.firstChild?.className==='welcome')log.replaceChildren()}
+$('new').onclick=()=>{history=[];ledger=[];log.replaceChildren(welcome());$('q').focus()};
+log.replaceChildren(welcome());
+</script></body></html>
