@@ -60,6 +60,21 @@ Thinking is kept between tool steps of one question, not in chat history. The ga
 `presence_penalty`, `min_p` and `repetition_penalty`, so the app does not send them. Other models use
 temperature 0.1.
 
+## Admin login
+
+**Admin** asks for a user name and password. Set them once, in the app folder:
+
+    .venv/bin/python auth.py
+
+A logged-in admin changes the password under **Admin → Change password** (the current one is
+required; other sessions end). A forgotten password is reset with the same command as above.
+
+Only a salted hash is saved, in `admin_auth.json` (gitignored). A login lasts 8 hours and ends on
+**Log out** or when the app restarts; five wrong passwords pause logins for a minute. The server
+requires it to upload or remove the FortiCNAPP key, and the model settings are shown only after
+login. Chat and the other tools are not behind the login, and the app is still meant for
+127.0.0.1 only.
+
 ## Admin: FortiCNAPP API key
 
 Press **Admin**, then **Upload key file** and choose the API key `.json` downloaded from the FortiCNAPP console (Settings, API
@@ -73,6 +88,8 @@ scan repositories you trust.
 
 **Clear** next to the chat box empties the window and closes any open panel. The Admin panel closes by
 itself once both the model key and the FortiCNAPP key are accepted.
+
+The `«` button at the top of **Agent Guide** minimizes the menu; `»` brings it back.
 
 ## Chat history
 

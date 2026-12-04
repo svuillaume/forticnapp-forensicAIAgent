@@ -6,6 +6,7 @@ import unittest
 from types import SimpleNamespace
 
 import app
+import auth
 import codesec
 import creds
 
@@ -137,11 +138,21 @@ class Window(Base):
         self.assertEqual(page.count('closeAdminWhenReady()'), 3)  # definition, model key, FortiCNAPP key
 
 
+class Layout(Base):
+    def test_the_guide_can_be_minimised_and_the_right_column_is_gone(self):
+        with open(os.path.join(app.backend.HERE, 'index.html')) as f:
+            page = f.read()
+        self.assertIn('<button id="guidebtn" type="button"', page)
+        self.assertIn('nav.min>:not(.guidehead){display:none!important}', page)
+        self.assertNotIn('On this page', page)
+
+
 class Endpoint(Base):
     def call(self, handler, payload, content_type='application/json'):
         async def read():
             return payload
-        request = SimpleNamespace(headers={'content-type': content_type}, json=read)
+        request = SimpleNamespace(headers={'content-type': content_type}, json=read,
+                                  cookies={app.COOKIE: auth.open_session()})
         response = asyncio.run(handler(request))
         return response.status_code, response.body.decode()
 

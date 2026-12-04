@@ -5,3 +5,4 @@ model_test_results.md
 .DS_Store
 .venv-checkov/
 knowledge/
+admin_auth.json

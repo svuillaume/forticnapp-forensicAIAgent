@@ -11,6 +11,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import FileResponse, JSONResponse, StreamingResponse
 from starlette.routing import Route
 
+import auth
 import backend
 import codesec
 import creds
@@ -86,7 +87,69 @@ async def admin_status(request):
     return JSONResponse(creds.status())
 
 
+COOKIE = 'admin_session'
+NOT_LOGGED_IN = 'Log in as admin first.'
+
+
+def logged_in(request):
+    return auth.valid(request.cookies.get(COOKIE))
+
+
+async def admin_session(request):
+    return JSONResponse({'logged_in': logged_in(request), 'configured': auth.configured()})
+
+
+async def admin_login(request):
+    data = await body(request) or {}
+    user, password = data.get('user'), data.get('password')
+    if not isinstance(user, str) or not isinstance(password, str) or not user or len(password) > 1000:
+        return JSONResponse({'error': 'Enter the user name and password.'}, status_code=400)
+    if auth.locked():
+        return JSONResponse({'error': 'Too many wrong passwords. Wait a minute.'}, status_code=429)
+    if not await asyncio.to_thread(auth.check, user, password):
+        auth.failed()
+        return JSONResponse({'error': 'Wrong user name or password.'}, status_code=401)
+    response = JSONResponse({'logged_in': True})
+    response.set_cookie(COOKIE, auth.open_session(), max_age=auth.LIFETIME, httponly=True, samesite='strict')
+    return response
+
+
+async def admin_logout(request):
+    if await body(request) is None:
+        return JSONResponse({'error': 'Expected JSON'}, status_code=400)
+    auth.close_session(request.cookies.get(COOKIE))
+    response = JSONResponse({'logged_in': False})
+    response.delete_cookie(COOKIE)
+    return response
+
+
+async def admin_password(request):
+    if not logged_in(request):
+        return JSONResponse({'error': NOT_LOGGED_IN}, status_code=401)
+    data = await body(request) or {}
+    current, new = data.get('current'), data.get('new')
+    if not isinstance(current, str) or not isinstance(new, str) or max(len(current), len(new)) > 1000:
+        return JSONResponse({'error': 'Enter the current and the new password.'}, status_code=400)
+    if auth.locked():
+        return JSONResponse({'error': 'Too many wrong passwords. Wait a minute.'}, status_code=429)
+    user = auth.user_name()
+    if not await asyncio.to_thread(auth.check, user, current):
+        auth.failed()
+        return JSONResponse({'error': 'The current password is wrong.'}, status_code=403)
+    try:
+        await asyncio.to_thread(auth.set_password, user, new)
+    except ValueError as e:
+        return JSONResponse({'error': str(e)}, status_code=400)
+    # Every session ends, including any other browser's; this one gets a fresh one.
+    auth.reset()
+    response = JSONResponse({'changed': True})
+    response.set_cookie(COOKIE, auth.open_session(), max_age=auth.LIFETIME, httponly=True, samesite='strict')
+    return response
+
+
 async def admin_upload(request):
+    if not logged_in(request):
+        return JSONResponse({'error': NOT_LOGGED_IN}, status_code=401)
     data = await body(request) or {}
     text, account = data.get('file'), data.get('account') or ''
     if not isinstance(text, str) or not isinstance(account, str) or len(text) > 10_000:
@@ -100,6 +163,8 @@ async def admin_upload(request):
 
 
 async def admin_remove(request):
+    if not logged_in(request):
+        return JSONResponse({'error': NOT_LOGGED_IN}, status_code=401)
     if await body(request) is None:
         return JSONResponse({'error': 'Expected JSON'}, status_code=400)
     creds.clear()
@@ -246,7 +311,9 @@ app = Starlette(
             Route('/compliance', compliance, methods=['POST']),
             Route('/codesec', codesec_scan, methods=['POST']),
             Route('/crypto', crypto, methods=['POST']),
-            Route('/admin/credentials', admin_status), Route('/admin/credentials', admin_upload, methods=['POST']),
+            Route('/admin/session', admin_session), Route('/admin/login', admin_login, methods=['POST']),
+            Route('/admin/logout', admin_logout, methods=['POST']),
+            Route('/admin/password', admin_password, methods=['POST']), Route('/admin/credentials', admin_status), Route('/admin/credentials', admin_upload, methods=['POST']),
             Route('/admin/credentials/remove', admin_remove, methods=['POST']),
             Route('/wiki', wiki_list), Route('/wiki', wiki_add, methods=['POST']), Route('/wiki/remove', wiki_remove, methods=['POST']),
             Route('/wiki/browse', wiki_browse, methods=['POST']),
