@@ -3,7 +3,7 @@
 Local chat agent for FortiCNAPP. A Bifrost model decides which MCP tools to call, shows each
 result as a table, and sums up what matters.
 
-[![Architecture diagram of svuillaume/forticnapp-forensicaiagent](https://gitdiagram.com/svuillaume/forticnapp-forensicaiagent/diagram.png)](https://gitdiagram.com/svuillaume/forticnapp-forensicaiagent?utm_source=readme&utm_medium=picture)
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/svuillaume/forticnapp-forensicaiagent?utm_source=readme&utm_medium=badge)
 
 ## Run
 
